@@ -1,0 +1,134 @@
+import type {
+  DietaryTag,
+  InquiryStatus,
+  InquirySubject,
+  MenuCategory,
+  OrderStatus,
+} from "./constants";
+
+export type MenuItemData = {
+  id: string;
+  name: string;
+  slug: string;
+  jpName: string;
+  description: string;
+  price: number;
+  image: string;
+  category: MenuCategory;
+  dietary: DietaryTag[];
+  allergens: string[];
+  featured: boolean;
+  available: boolean;
+  sortOrder: number;
+};
+
+export type TestimonialData = {
+  id: string;
+  name: string;
+  location: string;
+  rating: number;
+  quote: string;
+  approved: boolean;
+  featured: boolean;
+  pilot: boolean;
+  createdAt: string;
+};
+
+export type OrderItemData = {
+  menuItemId: string;
+  name: string;
+  price: number;
+  quantity: number;
+};
+
+export type OrderData = {
+  id: string;
+  orderNumber: string;
+  publicToken: string;
+  customer: { name: string; email: string; phone: string };
+  fulfilment: "delivery" | "collection";
+  address: string;
+  postcode: string;
+  requestedFor: string;
+  items: OrderItemData[];
+  subtotal: number;
+  deliveryFee: number;
+  discount: number;
+  total: number;
+  status: OrderStatus;
+  notes: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type InquiryData = {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  subject: InquirySubject;
+  message: string;
+  status: InquiryStatus;
+  createdAt: string;
+};
+
+export type SiteContentData = {
+  announcement: string;
+  heroEyebrow: string;
+  heroTitle: string;
+  heroSubtitle: string;
+  email: string;
+  phone: string;
+  address: string;
+  openingHours: string[];
+  instagramUrl: string;
+  facebookUrl: string;
+  deliveryFee: number;
+  freeDeliveryThreshold: number;
+  minimumOrder: number;
+  studentCode: string;
+  studentDiscount: number;
+  deliveryNote: string;
+};
+
+export type AdminSession = {
+  sub: string;
+  email: string;
+  name: string;
+  role: "admin";
+};
+
+export type CustomerSession = {
+  sub: string;
+  email: string;
+  name: string;
+  role: "customer";
+  ver: number;
+};
+
+export type CustomerProfile = {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  address: string;
+  postcode: string;
+};
+
+export type AccountOrderSummary = {
+  id: string;
+  orderNumber: string;
+  publicToken: string;
+  status: OrderStatus;
+  fulfilment: "delivery" | "collection";
+  total: number;
+  createdAt: string;
+  items: { name: string; quantity: number }[];
+};
+
+export type ActionResult = {
+  ok: boolean;
+  error?: string;
+  message?: string;
+  fieldErrors?: Record<string, string[]>;
+};

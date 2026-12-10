@@ -1,0 +1,439 @@
+import { randomUUID } from "node:crypto";
+import { loadEnvFile } from "node:process";
+
+try {
+  loadEnvFile(".env.local");
+} catch {
+  // Host environment may provide the variables.
+}
+
+const baseUrl = (process.env.SMOKE_BASE_URL || "http://localhost:3000").replace(
+  /\/$/,
+  "",
+);
+
+let failures = 0;
+
+function check(name: string, condition: boolean, detail = "") {
+  if (condition) {
+    console.log(`  ok   ${name}`);
+  } else {
+    failures += 1;
+    console.error(`  FAIL ${name}${detail ? ` — ${detail}` : ""}`);
+  }
+}
+
+function sessionCookie(response: Response) {
+  return (
+    response.headers.getSetCookie()[0]?.split(";")[0] ??
+    response.headers.get("set-cookie")?.split(";")[0] ??
+    ""
+  );
+}
+
+async function main() {
+  const { connectDB } = await import("../src/lib/db");
+  const { default: mongoose } = await import("mongoose");
+  const { MenuItem } = await import("../src/lib/models/menu-item");
+  const { Order } = await import("../src/lib/models/order");
+  const { Inquiry } = await import("../src/lib/models/inquiry");
+  const { Testimonial } = await import("../src/lib/models/testimonial");
+  const { User } = await import("../src/lib/models/user");
+  const { getSiteContent } = await import("../src/lib/data");
+
+  await connectDB();
+  const content = await getSiteContent();
+  const menuItem = await MenuItem.findOne({ available: true }).lean();
+  if (!menuItem) throw new Error("No available menu item. Run npm run seed first.");
+
+  const clientRequestId = randomUUID();
+  const guestRequestId = randomUUID();
+  const smokeEmail = `smoke-${Date.now()}@example.com`;
+  const customerEmail = `customer-${Date.now()}@example.com`;
+  const customerPassword = "SmokeTest2026!";
+
+  try {
+    console.log("\nPublic pages");
+    for (const path of [
+      "/",
+      "/menu",
+      "/about",
+      "/sustainability",
+      "/gallery",
+      "/offers",
+      "/testimonials",
+      "/contact",
+      "/faq",
+      "/allergens",
+      "/privacy",
+      "/terms",
+      "/checkout",
+      "/sitemap.xml",
+      "/robots.txt",
+    ]) {
+      const response = await fetch(`${baseUrl}${path}`);
+      check(`${path} responds 200`, response.status === 200, `got ${response.status}`);
+    }
+
+    console.log("\nAdmin protection");
+    const adminUnauthed = await fetch(`${baseUrl}/admin`, { redirect: "manual" });
+    check(
+      "unauthenticated /admin redirects",
+      [302, 303, 307, 308].includes(adminUnauthed.status),
+      `got ${adminUnauthed.status}`,
+    );
+    check(
+      "redirect points at admin login",
+      (adminUnauthed.headers.get("location") || "").includes("/admin/login"),
+      adminUnauthed.headers.get("location") || "no location",
+    );
+
+    const badLogin = await fetch(`${baseUrl}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: process.env.ADMIN_EMAIL,
+        password: "definitely-not-the-password",
+      }),
+    });
+    check("wrong password is rejected", badLogin.status === 401, `got ${badLogin.status}`);
+
+    const goodLogin = await fetch(`${baseUrl}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: process.env.ADMIN_EMAIL,
+        password: process.env.ADMIN_PASSWORD,
+      }),
+    });
+    check("admin can sign in", goodLogin.status === 200, `got ${goodLogin.status}`);
+    const cookie =
+      goodLogin.headers.getSetCookie()[0]?.split(";")[0] ??
+      goodLogin.headers.get("set-cookie")?.split(";")[0] ??
+      "";
+
+    const adminAuthed = await fetch(`${baseUrl}/admin`, {
+      headers: { cookie },
+      redirect: "manual",
+    });
+    check("authenticated /admin is allowed", adminAuthed.status === 200, `got ${adminAuthed.status}`);
+    const adminHtml = await adminAuthed.text();
+    check("dashboard renders kitchen data", adminHtml.includes("Today in the kitchen"));
+
+    for (const path of ["/admin/orders", "/admin/menu", "/admin/inquiries", "/admin/testimonials", "/admin/content"]) {
+      const response = await fetch(`${baseUrl}${path}`, { headers: { cookie } });
+      check(`${path} responds 200`, response.status === 200, `got ${response.status}`);
+    }
+
+    console.log("\nCustomer authentication");
+    const unauthedAccount = await fetch(`${baseUrl}/account`, {
+      redirect: "manual",
+    });
+    check(
+      "unauthenticated /account redirects",
+      [302, 303, 307, 308].includes(unauthedAccount.status),
+      `got ${unauthedAccount.status}`,
+    );
+    check(
+      "account redirect points at /login",
+      (unauthedAccount.headers.get("location") || "").includes("/login"),
+      unauthedAccount.headers.get("location") || "no location",
+    );
+
+    const signup = await fetch(`${baseUrl}/api/auth/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: "Smoke Customer",
+        email: customerEmail,
+        phone: "07700 900456",
+        password: customerPassword,
+      }),
+    });
+    check("customer can register", signup.status === 200, `got ${signup.status}`);
+    const customerCookie = sessionCookie(signup);
+    check(
+      "registration sets a customer session",
+      customerCookie.startsWith("gs_customer_session="),
+      customerCookie || "no cookie",
+    );
+
+    const duplicateSignup = await fetch(`${baseUrl}/api/auth/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: "Smoke Customer",
+        email: customerEmail,
+        password: customerPassword,
+      }),
+    });
+    check(
+      "duplicate registration is rejected",
+      duplicateSignup.status === 409,
+      `got ${duplicateSignup.status}`,
+    );
+
+    const wrongCustomerLogin = await fetch(
+      `${baseUrl}/api/auth/customer/login`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: customerEmail,
+          password: "definitely-not-the-password",
+        }),
+      },
+    );
+    check(
+      "wrong customer password is rejected",
+      wrongCustomerLogin.status === 401,
+      `got ${wrongCustomerLogin.status}`,
+    );
+
+    const customerLogin = await fetch(`${baseUrl}/api/auth/customer/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: customerEmail,
+        password: customerPassword,
+      }),
+    });
+    check(
+      "customer can sign in",
+      customerLogin.status === 200,
+      `got ${customerLogin.status}`,
+    );
+    const loginCookie = sessionCookie(customerLogin);
+    check(
+      "sign-in returns a customer session",
+      loginCookie.startsWith("gs_customer_session="),
+      loginCookie || "no cookie",
+    );
+
+    const customerOnAdmin = await fetch(`${baseUrl}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: customerEmail,
+        password: customerPassword,
+      }),
+    });
+    check(
+      "customer cannot sign into admin",
+      customerOnAdmin.status === 401,
+      `got ${customerOnAdmin.status}`,
+    );
+
+    const customerDoc = await User.findOne({ email: customerEmail }).lean();
+    check("customer is persisted with the customer role", customerDoc?.role === "customer");
+
+    const accountAuthed = await fetch(`${baseUrl}/account`, {
+      headers: { cookie: loginCookie },
+    });
+    check(
+      "authenticated /account is allowed",
+      accountAuthed.status === 200,
+      `got ${accountAuthed.status}`,
+    );
+    const accountHtml = await accountAuthed.text();
+    check("account renders the customer name", accountHtml.includes("Smoke Customer"));
+
+    console.log("\nOrder flow");
+    const orderBody = {
+      customer: {
+        name: "Smoke Test",
+        email: smokeEmail,
+        phone: "07700 900123",
+      },
+      fulfilment: "collection",
+      address: "",
+      postcode: "",
+      requestedFor: "As soon as possible",
+      notes: "Automated smoke test order",
+      discountCode: content.studentCode,
+      items: [{ id: menuItem._id.toString(), quantity: 2 }],
+      allergenAck: true,
+      clientRequestId,
+    };
+
+    const createOrder = await fetch(`${baseUrl}/api/orders`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        cookie: loginCookie,
+      },
+      body: JSON.stringify(orderBody),
+    });
+    const created = (await createOrder.json()) as {
+      ok?: boolean;
+      token?: string;
+      orderNumber?: string;
+      error?: string;
+    };
+    check("order is created", createOrder.status === 201, created.error || `got ${createOrder.status}`);
+    check("order returns a token", Boolean(created.token));
+    check("order returns a number", Boolean(created.orderNumber));
+
+    const duplicate = await fetch(`${baseUrl}/api/orders`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(orderBody),
+    });
+    const duplicated = (await duplicate.json()) as { token?: string; duplicate?: boolean };
+    check("repeat submit is idempotent", duplicated.token === created.token && Boolean(duplicated.duplicate));
+
+    if (created.token) {
+      const confirmation = await fetch(`${baseUrl}/order/${created.token}`);
+      const html = await confirmation.text();
+      check("confirmation page renders", confirmation.status === 200, `got ${confirmation.status}`);
+      check(
+        "confirmation shows the order number",
+        Boolean(created.orderNumber) && html.includes(created.orderNumber as string),
+      );
+
+      const accountWithOrder = await fetch(`${baseUrl}/account`, {
+        headers: { cookie: loginCookie },
+      });
+      const accountWithOrderHtml = await accountWithOrder.text();
+      check(
+        "account lists the customer order",
+        Boolean(created.orderNumber) &&
+          accountWithOrderHtml.includes(created.orderNumber as string),
+      );
+    }
+
+    // Guest orders must not attach to an account by email alone: emails are
+    // not verified, so that would expose another person's order history.
+    const guestOrder = await fetch(`${baseUrl}/api/orders`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...orderBody,
+        customer: { ...orderBody.customer, email: customerEmail },
+        clientRequestId: guestRequestId,
+      }),
+    });
+    const guestCreated = (await guestOrder.json()) as { orderNumber?: string };
+    const accountAfterGuest = await fetch(`${baseUrl}/account`, {
+      headers: { cookie: loginCookie },
+    });
+    const accountAfterGuestHtml = await accountAfterGuest.text();
+    check(
+      "guest orders do not attach to an account by email",
+      guestOrder.status === 201 &&
+        Boolean(guestCreated.orderNumber) &&
+        !accountAfterGuestHtml.includes(guestCreated.orderNumber as string),
+      `got ${guestOrder.status}`,
+    );
+
+    // A valid JWT whose tokenVersion is stale must not bounce between
+    // /login and /account (a redirect loop).
+    await User.updateOne(
+      { email: customerEmail },
+      { $inc: { tokenVersion: 1 } },
+    );
+    const staleLogin = await fetch(`${baseUrl}/login`, {
+      headers: { cookie: loginCookie },
+      redirect: "manual",
+    });
+    check(
+      "stale customer session can reach sign-in",
+      staleLogin.status === 200,
+      `got ${staleLogin.status}`,
+    );
+    const staleAccount = await fetch(`${baseUrl}/account`, {
+      headers: { cookie: loginCookie },
+      redirect: "manual",
+    });
+    const staleAccountBody = await staleAccount.text();
+    check(
+      "stale customer session is redirected from /account",
+      [302, 303, 307, 308].includes(staleAccount.status) ||
+        (staleAccount.status === 200 &&
+          staleAccountBody.includes("NEXT_REDIRECT") &&
+          staleAccountBody.includes("/login")),
+      `got ${staleAccount.status}`,
+    );
+
+    const missingOrder = await fetch(`${baseUrl}/order/${randomUUID()}`);
+    check(
+      "unknown order token returns 404",
+      missingOrder.status === 404,
+      `got ${missingOrder.status}`,
+    );
+
+    const badOrder = await fetch(`${baseUrl}/api/orders`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...orderBody, items: [], clientRequestId: randomUUID() }),
+    });
+    check("empty basket is rejected", badOrder.status === 422, `got ${badOrder.status}`);
+
+    console.log("\nEnquiry and review");
+    const inquiryResponse = await fetch(`${baseUrl}/api/inquiries`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: "Smoke Test",
+        email: smokeEmail,
+        phone: "",
+        subject: "General question",
+        message: "Automated smoke test enquiry. Safe to delete.",
+        company: "",
+      }),
+    });
+    check("enquiry is saved", inquiryResponse.status === 201, `got ${inquiryResponse.status}`);
+
+    const reviewResponse = await fetch(`${baseUrl}/api/testimonials`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: "Smoke Test",
+        location: "Ipswich",
+        email: smokeEmail,
+        rating: 5,
+        quote: "Automated smoke test review for the kitchen. Safe to delete.",
+        company: "",
+      }),
+    });
+    check("review is submitted for moderation", reviewResponse.status === 201, `got ${reviewResponse.status}`);
+    const pendingReview = await Testimonial.findOne({ email: smokeEmail }).lean();
+    check("review is not auto-approved", Boolean(pendingReview) && pendingReview?.approved === false);
+
+    console.log("\nDatabase checks");
+    const storedOrder = await Order.findOne({ clientRequestId }).lean();
+    check("order is persisted", Boolean(storedOrder));
+    check(
+      "order is repriced from the database",
+      storedOrder?.subtotal === (menuItem.price as number) * 2,
+      `stored ${storedOrder?.subtotal}, expected ${menuItem.price * 2}`,
+    );
+    check("order paid-in-person only", storedOrder?.paymentMethod === "pay-in-person");
+    check(
+      "order is linked to the signed-in customer",
+      Boolean(customerDoc) &&
+        storedOrder?.customerId === customerDoc?._id.toString(),
+      `stored ${storedOrder?.customerId || "none"}`,
+    );
+  } finally {
+    await Order.deleteMany({
+      clientRequestId: { $in: [clientRequestId, guestRequestId] },
+    });
+    await Inquiry.deleteMany({ email: smokeEmail });
+    await Testimonial.deleteMany({ email: smokeEmail });
+    await User.deleteOne({ email: customerEmail });
+    await mongoose.disconnect();
+  }
+
+  console.log(
+    failures === 0
+      ? "\nAll smoke checks passed."
+      : `\n${failures} smoke check(s) failed.`,
+  );
+  process.exitCode = failures === 0 ? 0 : 1;
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});
