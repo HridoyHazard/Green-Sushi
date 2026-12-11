@@ -111,13 +111,13 @@ export default async function SustainabilityPage() {
       <section className="grain border-y border-sumi/10 bg-forest py-16 text-rice sm:py-24">
         <div className="container-page grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:items-center lg:gap-20">
           <Reveal className="relative">
-            <div className="relative aspect-square overflow-hidden rounded-[2rem] rounded-bl-[6rem] border border-rice/10">
+            <div className="group relative aspect-square overflow-hidden rounded-[2rem] rounded-bl-[6rem] border border-rice/10">
               <Image
                 src="/images/sushi-tray.jpg"
                 alt="A paper tray of sushi rolls ready for delivery"
                 fill
                 sizes="(max-width: 1024px) 100vw, 40vw"
-                className="object-cover"
+                className="object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-out motion-safe:group-hover:scale-105"
                 quality={75}
               />
             </div>

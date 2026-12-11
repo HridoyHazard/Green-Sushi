@@ -81,7 +81,7 @@ export default async function AdminMenuPage({
                   alt=""
                   fill
                   sizes="112px"
-                  className="object-cover"
+                  className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:hover:scale-110"
                 />
               </div>
               <div className="min-w-0 flex-1">

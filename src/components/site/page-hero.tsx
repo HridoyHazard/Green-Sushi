@@ -46,14 +46,14 @@ export function PageHero({
             {children ? <div className="mt-8">{children}</div> : null}
           </div>
           {image ? (
-            <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] rounded-tr-[5rem] border border-sumi/10 bg-mist shadow-xl shadow-sumi/5 lg:aspect-[5/4]">
+            <div className="group relative aspect-[4/3] overflow-hidden rounded-[2rem] rounded-tr-[5rem] border border-sumi/10 bg-mist shadow-xl shadow-sumi/5 lg:aspect-[5/4]">
               <Image
                 src={image}
                 alt={imageAlt || ""}
                 fill
                 preload
                 sizes="(max-width: 1024px) 100vw, 40vw"
-                className="object-cover"
+                className="object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-out motion-safe:group-hover:scale-105"
                 quality={75}
               />
             </div>

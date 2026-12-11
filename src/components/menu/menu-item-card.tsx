@@ -44,7 +44,7 @@ export function MenuItemCard({
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           quality={75}
-          className="object-cover transition duration-700 group-hover:scale-[1.04]"
+          className="object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-out motion-safe:group-hover:scale-105"
         />
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
           {item.collectionPointId ? (

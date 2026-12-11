@@ -31,7 +31,7 @@ export function TestimonialCard({
             fill
             sizes="(max-width: 768px) 100vw, 33vw"
             unoptimized
-            className="object-cover"
+            className="object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-out motion-safe:hover:scale-105"
           />
         </div>
       ) : null}

@@ -139,7 +139,7 @@ export default async function HomePage() {
           </div>
 
           <div className="relative mx-auto w-full max-w-[34rem] lg:max-w-none">
-            <div className="relative ml-auto aspect-[4/5] w-[88%] overflow-hidden rounded-[2.5rem] rounded-tl-[8rem] border border-sumi/10 bg-mist shadow-[0_40px_80px_-50px_rgba(18,33,27,0.6)]">
+            <div className="group relative ml-auto aspect-[4/5] w-[88%] overflow-hidden rounded-[2.5rem] rounded-tl-[8rem] border border-sumi/10 bg-mist shadow-[0_40px_80px_-50px_rgba(18,33,27,0.6)]">
               <Image
                 src="/images/hero-nigiri.jpg"
                 alt="A generous platter of freshly made sushi rolls topped with salmon, avocado and sesame"
@@ -147,7 +147,7 @@ export default async function HomePage() {
                 preload
                 fetchPriority="high"
                 sizes="(max-width: 1024px) 88vw, 42vw"
-                className="object-cover"
+                className="object-cover motion-safe:transition-transform motion-safe:duration-1000 motion-safe:ease-out motion-safe:group-hover:scale-105"
                 quality={75}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-sumi/45 via-transparent to-transparent" />
@@ -163,7 +163,7 @@ export default async function HomePage() {
                         alt=""
                         fill
                         sizes="44px"
-                        className="object-cover"
+                        className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:scale-110"
                       />
                     </div>
                     <div>
@@ -180,14 +180,14 @@ export default async function HomePage() {
               ) : null}
             </div>
 
-            <div className="absolute -left-2 bottom-14 hidden w-40 overflow-hidden rounded-2xl border-4 border-rice shadow-2xl sm:block lg:-left-8 lg:w-44">
+            <div className="group absolute -left-2 bottom-14 hidden w-40 overflow-hidden rounded-2xl border-4 border-rice shadow-2xl sm:block lg:-left-8 lg:w-44">
               <div className="relative aspect-square">
                 <Image
                   src="/images/single-nigiri.jpg"
                   alt="A single salmon nigiri on bamboo chopsticks"
                   fill
                   sizes="176px"
-                  className="object-cover"
+                  className="object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-out motion-safe:group-hover:scale-105"
                   quality={75}
                 />
               </div>
@@ -220,13 +220,13 @@ export default async function HomePage() {
       <section className="relative overflow-hidden bg-rice py-20 sm:py-28">
         <div className="container-page grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-20">
           <Reveal className="relative">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] border border-sumi/10">
+            <div className="group relative aspect-[4/5] overflow-hidden rounded-[2rem] border border-sumi/10">
               <Image
                 src="/images/kitchen.jpg"
                 alt="Chefs at work behind the counter of a small sushi kitchen"
                 fill
                 sizes="(max-width: 1024px) 100vw, 40vw"
-                className="object-cover"
+                className="object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-out motion-safe:group-hover:scale-105"
                 quality={75}
               />
             </div>
@@ -411,13 +411,13 @@ export default async function HomePage() {
           </Reveal>
 
           <Reveal delay={0.08} className="relative">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] rounded-br-[6rem] border border-sumi/10 shadow-xl shadow-sumi/5">
+            <div className="group relative aspect-[4/3] overflow-hidden rounded-[2rem] rounded-br-[6rem] border border-sumi/10 shadow-xl shadow-sumi/5">
               <Image
                 src="/images/nigiri-box.jpg"
                 alt="Nigiri and maki neatly packed into a paper takeaway box"
                 fill
                 sizes="(max-width: 1024px) 100vw, 45vw"
-                className="object-cover"
+                className="object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-out motion-safe:group-hover:scale-105"
                 quality={75}
               />
             </div>

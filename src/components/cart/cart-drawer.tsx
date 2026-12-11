@@ -111,7 +111,7 @@ export function CartDrawer({
                         alt=""
                         fill
                         sizes="80px"
-                        className="object-cover"
+                        className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:hover:scale-110"
                       />
                     </div>
                     <div className="flex min-w-0 flex-1 flex-col">

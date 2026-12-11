@@ -15,7 +15,7 @@ export function DailySpecialBanner({ item }: { item: MenuItemData | null }) {
           alt={item.name}
           fill
           sizes="80px"
-          className="object-cover"
+          className="object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-out motion-safe:hover:scale-105"
           quality={75}
         />
       </div>

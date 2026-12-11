@@ -57,7 +57,7 @@ export default function GalleryPage() {
                     alt={image.alt}
                     fill
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 33vw, 25vw"
-                    className="object-cover transition duration-700 group-hover:scale-[1.04]"
+                    className="object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-out motion-safe:group-hover:scale-105"
                     quality={75}
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-sumi/60 via-transparent to-transparent opacity-0 transition duration-300 group-hover:opacity-100" />

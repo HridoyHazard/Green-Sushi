@@ -40,13 +40,13 @@ export function AuthShell({
         </div>
       </div>
 
-      <div className="relative hidden overflow-hidden bg-forest lg:block">
+      <div className="group relative hidden overflow-hidden bg-forest lg:block">
         <Image
           src={image}
           alt=""
           fill
           sizes="50vw"
-          className="object-cover opacity-70"
+          className="object-cover opacity-70 motion-safe:transition-transform motion-safe:duration-[1200ms] motion-safe:ease-out motion-safe:group-hover:scale-105"
           quality={75}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-sumi via-sumi/35 to-transparent" />

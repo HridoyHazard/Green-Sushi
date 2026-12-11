@@ -73,13 +73,13 @@ export default function AboutPage() {
           </Reveal>
 
           <Reveal delay={0.08} className="relative">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] rounded-tr-[6rem] border border-sumi/10">
+            <div className="group relative aspect-[4/5] overflow-hidden rounded-[2rem] rounded-tr-[6rem] border border-sumi/10">
               <Image
                 src="/images/held-nigiri.jpg"
                 alt="A chef placing a piece of nigiri with chopsticks"
                 fill
                 sizes="(max-width: 1024px) 100vw, 45vw"
-                className="object-cover"
+                className="object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-out motion-safe:group-hover:scale-105"
                 quality={75}
               />
             </div>
