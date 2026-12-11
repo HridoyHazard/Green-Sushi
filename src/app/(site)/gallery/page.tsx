@@ -56,6 +56,8 @@ export default function GalleryPage() {
                     src={image.src}
                     alt={image.alt}
                     fill
+                    preload={index === 0}
+                    fetchPriority={index === 0 ? "high" : undefined}
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 33vw, 25vw"
                     className="object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-out motion-safe:group-hover:scale-105"
                     quality={75}
