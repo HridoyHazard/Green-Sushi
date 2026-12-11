@@ -8,6 +8,9 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default: "border-forest/15 bg-forest/8 text-forest",
+        // For badges laid over photography: the tinted variants are near-transparent,
+        // so their contrast depends on whatever image sits behind them.
+        overlay: "border-sumi/10 bg-rice/95 text-sumi shadow-sm",
         outline: "border-sumi/15 bg-transparent text-sumi/75",
         yuzu: "border-yuzu/50 bg-yuzu/25 text-[#6b5519]",
         sage: "border-sage/40 bg-sage/20 text-forest",

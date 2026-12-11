@@ -4,8 +4,10 @@ import { ArrowUpRight, Clock, MapPin } from "lucide-react";
 import { PageHero } from "@/components/site/page-hero";
 import { Reveal } from "@/components/ui/reveal";
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { COLLECTION_POINTS, COLLECTION_POINT_DETAILS } from "@/lib/constants";
 import { getSiteContent } from "@/lib/data";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Collection points",
@@ -56,10 +58,13 @@ export default async function CollectionPointsPage() {
                   </p>
                   <Link
                     href={`/collection-points/${point.id}`}
-                    className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-forest link-underline"
+                    className={cn(
+                      buttonVariants({ variant: "outline" }),
+                      "mt-5",
+                    )}
                   >
                     Visit the {point.label} point
-                    <ArrowUpRight className="size-4" aria-hidden="true" />
+                    <ArrowUpRight aria-hidden="true" />
                   </Link>
                 </article>
               </Reveal>

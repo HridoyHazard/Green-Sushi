@@ -6,19 +6,12 @@ import { PageHero } from "@/components/site/page-hero";
 import { Reveal } from "@/components/ui/reveal";
 import { buttonVariants } from "@/components/ui/button";
 import { GALLERY } from "@/lib/content";
-import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Gallery",
   description:
     "A look at the sushi, the kitchen and the packaging at Green Sushi.",
   alternates: { canonical: "/gallery" },
-};
-
-const spanClass: Record<string, string> = {
-  wide: "sm:col-span-2",
-  tall: "sm:row-span-2",
-  normal: "",
 };
 
 export default function GalleryPage() {
@@ -49,7 +42,7 @@ export default function GalleryPage() {
               <Reveal
                 key={`${image.src}-${index}`}
                 delay={Math.min(index * 0.03, 0.24)}
-                className={cn("relative", spanClass[image.span])}
+                className="relative"
               >
                 <figure className="group relative h-full overflow-hidden rounded-2xl border border-sumi/10 bg-mist">
                   <Image
@@ -59,11 +52,13 @@ export default function GalleryPage() {
                     preload={index === 0}
                     fetchPriority={index === 0 ? "high" : undefined}
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 33vw, 25vw"
-                    className="object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-out motion-safe:group-hover:scale-105"
+                    className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:scale-110"
                     quality={75}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-sumi/60 via-transparent to-transparent opacity-0 transition duration-300 group-hover:opacity-100" />
-                  <figcaption className="absolute inset-x-0 bottom-0 translate-y-2 p-4 text-xs font-semibold text-rice opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                  {/* Caption is always visible: group-hover never fires on touch,
+                      so hiding it left every caption unreachable on phones. */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-sumi/70 via-transparent to-transparent" />
+                  <figcaption className="absolute inset-x-0 bottom-0 p-4 text-xs font-semibold text-rice">
                     {image.caption}
                   </figcaption>
                 </figure>

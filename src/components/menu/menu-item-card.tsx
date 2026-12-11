@@ -44,20 +44,16 @@ export function MenuItemCard({
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           quality={75}
-          className="object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-out motion-safe:group-hover:scale-105"
+          className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:scale-110"
         />
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
           {item.collectionPointId ? (
-            <Badge variant="yuzu" className="backdrop-blur">
+            <Badge variant="overlay">
               {collectionPointLabel(item.collectionPointId)} only
             </Badge>
           ) : null}
           {item.dietary.slice(0, 2).map((tag) => (
-            <Badge
-              key={tag}
-              variant={tag === "vegan" ? "sage" : dark ? "dark" : "default"}
-              className="backdrop-blur"
-            >
+            <Badge key={tag} variant="overlay">
               {tag === "vegan" ? (
                 <Leaf className="size-2.5" aria-hidden="true" />
               ) : null}

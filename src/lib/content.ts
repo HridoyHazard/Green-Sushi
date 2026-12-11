@@ -77,73 +77,61 @@ export const GALLERY = [
     src: "/images/platter.jpg",
     alt: "A large wooden tray filled with rows of freshly made sushi rolls",
     caption: "The sharing table",
-    span: "wide",
   },
   {
     src: "/images/single-nigiri.jpg",
     alt: "A single salmon nigiri held between bamboo chopsticks",
     caption: "One perfect bite",
-    span: "tall",
   },
   {
     src: "/images/kitchen.jpg",
     alt: "A small sushi kitchen with chefs preparing food at the counter",
     caption: "Behind the counter",
-    span: "normal",
   },
   {
     src: "/images/maki-board.jpg",
     alt: "Maki rolls arranged on a dark serving board",
     caption: "Maki, made to order",
-    span: "normal",
   },
   {
     src: "/images/sashimi.jpg",
     alt: "Slices of raw salmon and tuna sashimi on a slate plate",
     caption: "Cut clean",
-    span: "tall",
   },
   {
     src: "/images/hero-nigiri.jpg",
     alt: "An assortment of sushi rolls with salmon, avocado and sesame",
     caption: "The house selection",
-    span: "wide",
   },
   {
     src: "/images/nigiri-box.jpg",
     alt: "Nigiri and maki packed neatly into a black takeaway box",
     caption: "Boxed, not buried in plastic",
-    span: "normal",
   },
   {
     src: "/images/inari.jpg",
     alt: "Golden tofu inari pockets filled with rice and sesame",
     caption: "Plant-based, properly",
-    span: "normal",
   },
   {
     src: "/images/held-nigiri.jpg",
     alt: "A chef holding a piece of nigiri with chopsticks",
     caption: "The final check",
-    span: "normal",
   },
   {
     src: "/images/garden-bowl.jpg",
     alt: "A colourful bowl of rice, raw salmon, avocado, edamame and pickles",
     caption: "Yuzu salmon poke",
-    span: "normal",
   },
   {
     src: "/images/home-set.jpg",
     alt: "A generous sushi set laid out at home with tea and side dishes",
     caption: "Friday, sorted",
-    span: "wide",
   },
   {
     src: "/images/aburi.jpg",
     alt: "Torched salmon nigiri being finished with chopsticks",
     caption: "A little fire",
-    span: "tall",
   },
 ];
 
