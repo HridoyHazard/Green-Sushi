@@ -26,6 +26,12 @@ A production-ready website and ordering system for a sustainable sushi takeaway 
 - Admin sign-in, dashboard metrics, order status management, menu CRUD, review moderation, enquiry handling and site content editing
 - Allergen matrix generated from the live menu, FAQ, privacy, terms, sitemap, robots and Open Graph image
 - Live sustainability counters computed from orders, a per-order impact receipt, and packaging-return logging in admin
+- Collection points in London, Birmingham, Manchester, Leeds, Bristol and Glasgow, each with its own page and its own city-only roll (enforced at checkout)
+- Taste profile (spice, vegan/gluten-free/no-raw-fish) saved on the account: the menu filters to it, the home page shows "picked for your taste", and checkout warns about basket conflicts
+- "Your usual" one-tap reorder from account order history, plus a standing weekly order (saved day/time/point/box; one tap each week arms checkout for confirmation) listed for the kitchen on the admin dashboard
+- Green Points: return a box to earn 10 points (1pt = 1p), redeem against the food subtotal at checkout; the confirmation page carries a QR return label linking to the order
+- Build-your-own maki with live allergens and prices, repriced server-side from shared option tables
+- Daily special banner (home + menu) with a sold-out state, "complete your bento" pairings in the basket drawer, a group platter planner on Offers, dish-linked reviews with an optional photo link, and 30-minute time windows at checkout
 - Security headers, `noindex` on private routes, skip link, reduced-motion support, keyboard-friendly dialogs and form error announcements
 
 ## Getting started
