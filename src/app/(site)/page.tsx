@@ -13,6 +13,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Reveal } from "@/components/ui/reveal";
 import { Marquee } from "@/components/brand/marquee";
 import { RotatingStamp } from "@/components/brand/rotating-stamp";
+import { DailySpecialBanner } from "@/components/menu/daily-special-banner";
 import { MenuItemCard } from "@/components/menu/menu-item-card";
 import { FaqList } from "@/components/site/faq-list";
 import { TestimonialCard } from "@/components/site/testimonial-card";
@@ -37,6 +38,10 @@ export default async function HomePage() {
 
   const session = await getCurrentCustomerSession();
   const profile = session ? await getCustomerProfile(session.sub) : null;
+  const dailySpecial =
+    (await getMenuItems({ includeUnavailable: true })).find(
+      (item) => item.dailySpecial,
+    ) ?? null;
   const forYou =
     profile && !isDefaultTaste(profile.taste)
       ? (await getMenuItems())
@@ -270,6 +275,12 @@ export default async function HomePage() {
               <ArrowUpRight className="size-4" aria-hidden="true" />
             </Link>
           </Reveal>
+        </div>
+      </section>
+
+      <section className="border-b border-sumi/10 bg-rice">
+        <div className="container-page py-8">
+          <DailySpecialBanner item={dailySpecial} />
         </div>
       </section>
 

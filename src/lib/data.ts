@@ -43,6 +43,7 @@ function mapMenuItem(doc: WithId<MenuItemDocument>): MenuItemData {
     available: Boolean(doc.available),
     spiceLevel: doc.spiceLevel ?? 0,
     collectionPointId: doc.collectionPointId ?? "",
+    dailySpecial: Boolean(doc.dailySpecial),
     sortOrder: doc.sortOrder ?? 0,
   };
 }

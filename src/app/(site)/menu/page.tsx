@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, Clock, Leaf, MapPin } from "lucide-react";
+import { DailySpecialBanner } from "@/components/menu/daily-special-banner";
+import { MakiBuilder } from "@/components/menu/maki-builder";
 import { MenuBrowser } from "@/components/menu/menu-browser";
 import { PageHero } from "@/components/site/page-hero";
 import { Badge } from "@/components/ui/badge";
@@ -18,7 +20,9 @@ export const metadata: Metadata = {
 export default async function MenuPage() {
   const session = await getCurrentCustomerSession();
   const profile = session ? await getCustomerProfile(session.sub) : null;
-  const items = await getMenuItems();
+  const allItems = await getMenuItems({ includeUnavailable: true });
+  const items = allItems.filter((item) => item.available);
+  const dailySpecial = allItems.find((item) => item.dailySpecial) ?? null;
   const minPrice = items.reduce(
     (min, item) => Math.min(min, item.price),
     items[0]?.price ?? 0,
@@ -74,6 +78,10 @@ export default async function MenuPage() {
               Full allergen matrix
               <ArrowUpRight className="size-3.5" aria-hidden="true" />
             </Link>
+          </div>
+          <DailySpecialBanner item={dailySpecial} />
+          <div className="mt-6">
+            <MakiBuilder taste={profile?.taste} />
           </div>
           <MenuBrowser items={items} taste={profile?.taste} />
         </div>

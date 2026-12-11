@@ -7,6 +7,7 @@ import { getSiteContent } from "@/lib/data";
 import { MenuItem, type MenuItemDocument } from "@/lib/models/menu-item";
 import { Order } from "@/lib/models/order";
 import { User } from "@/lib/models/user";
+import { customMakiSummary } from "@/lib/maki";
 import { rateLimit } from "@/lib/rate-limit";
 import { checkoutSchema, fieldErrors } from "@/lib/validation";
 import type { OrderItemData } from "@/lib/types";
@@ -24,7 +25,7 @@ export async function POST(request: Request) {
 
   const limit = rateLimit({
     key: `order:${getRequestIp(request)}`,
-    limit: 10,
+    limit: 20,
     windowMs: 10 * 60 * 1000,
   });
   if (!limit.success) {
@@ -77,8 +78,9 @@ export async function POST(request: Request) {
       });
     }
 
+    const customLines = data.items.filter((line) => line.customMaki);
     const quantityById = new Map<string, number>();
-    for (const line of data.items) {
+    for (const line of data.items.filter((item) => !item.customMaki)) {
       quantityById.set(
         line.id,
         Math.min(20, (quantityById.get(line.id) ?? 0) + line.quantity),
@@ -115,6 +117,31 @@ export async function POST(request: Request) {
       price: doc.price,
       quantity: quantityById.get(doc._id.toString()) ?? 1,
     }));
+
+    // Build-your-own maki lines are repriced from the shared option tables;
+    // unknown option ids are rejected, never guessed.
+    for (const line of customLines) {
+      const summary = customMakiSummary(line.customMaki!);
+      if (!summary) {
+        return jsonResponse(
+          {
+            error: "That maki combination is not on offer.",
+            fieldErrors: {
+              items: ["One of the build-your-own choices is not recognised"],
+            },
+          },
+          422,
+        );
+      }
+      items.push({
+        menuItemId: "custom-maki",
+        name: summary.name,
+        price: summary.price,
+        quantity: line.quantity,
+        allergens: summary.allergens,
+        customMaki: line.customMaki,
+      });
+    }
 
     // City rolls only travel to their own collection point.
     for (const doc of menuDocs) {

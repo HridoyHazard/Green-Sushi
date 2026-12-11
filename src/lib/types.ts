@@ -42,6 +42,7 @@ export type MenuItemData = {
   available: boolean;
   spiceLevel: number;
   collectionPointId: string;
+  dailySpecial: boolean;
   sortOrder: number;
 };
 
@@ -62,6 +63,8 @@ export type OrderItemData = {
   name: string;
   price: number;
   quantity: number;
+  allergens?: string[];
+  customMaki?: import("./maki").CustomMakiInput;
 };
 
 export type OrderData = {

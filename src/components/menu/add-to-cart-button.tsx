@@ -24,6 +24,7 @@ export function AddToCartButton({
       onClick={() => {
         addItem({
           id: item.id,
+          menuItemId: item.id,
           name: item.name,
           slug: item.slug,
           image: item.image,
@@ -32,6 +33,7 @@ export function AddToCartButton({
           allergens: item.allergens,
           spiceLevel: item.spiceLevel,
           collectionPointId: item.collectionPointId || undefined,
+          category: item.category,
         });
         toast.success(`${item.name} added`, {
           description: "Your box is waiting at checkout.",

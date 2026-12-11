@@ -1,8 +1,10 @@
 "use client";
 
+import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
+import { toast } from "sonner";
 import { useCart } from "./cart-provider";
 import {
   Dialog,
@@ -12,6 +14,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { buttonVariants } from "@/components/ui/button";
+import type { MenuItemData } from "@/lib/types";
 import { formatPrice } from "@/lib/utils";
 
 export function CartDrawer({
@@ -21,9 +24,37 @@ export function CartDrawer({
   deliveryFee: number;
   freeDeliveryThreshold: number;
 }) {
-  const { items, count, subtotal, isOpen, setOpen, setQuantity, removeItem } =
+  const { items, count, subtotal, isOpen, setOpen, setQuantity, removeItem, addItem } =
     useCart();
   const remaining = Math.max(0, freeDeliveryThreshold - subtotal);
+  const [catalog, setCatalog] = useState<MenuItemData[]>([]);
+
+  useEffect(() => {
+    if (!isOpen || catalog.length > 0) return;
+    let cancelled = false;
+    fetch("/api/menu")
+      .then((response) => response.json())
+      .then((data: unknown) => {
+        if (!cancelled && Array.isArray(data)) {
+          setCatalog(data as MenuItemData[]);
+        }
+      })
+      .catch(() => {
+        // Pairings are a nicety; the basket still works without them.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, catalog.length]);
+
+  const pairings = useMemo(() => {
+    const inBasket = new Set(items.map((item) => item.menuItemId ?? item.id));
+    return catalog
+      .filter(
+        (item) => item.category === "sides" && !inBasket.has(item.id),
+      )
+      .slice(0, 3);
+  }, [catalog, items]);
 
   return (
     <Dialog open={isOpen} onOpenChange={setOpen}>
@@ -130,6 +161,55 @@ export function CartDrawer({
                   </li>
                 ))}
               </ul>
+              {pairings.length > 0 ? (
+                <div className="mt-2 pb-2">
+                  <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-sumi/45">
+                    Complete your bento
+                  </h3>
+                  <ul className="mt-3 space-y-2">
+                    {pairings.map((item) => (
+                      <li
+                        key={item.id}
+                        className="flex items-center justify-between gap-3 rounded-xl border border-sumi/10 bg-washi/50 px-3 py-2.5"
+                      >
+                        <span className="min-w-0">
+                          <span className="block truncate text-xs font-semibold">
+                            {item.name}
+                          </span>
+                          <span className="block text-[11px] tabular-nums text-sumi/50">
+                            {formatPrice(item.price)}
+                          </span>
+                        </span>
+                        <button
+                          type="button"
+                          aria-label={`Add ${item.name} to basket`}
+                          onClick={() => {
+                            addItem({
+                              id: item.id,
+                              menuItemId: item.id,
+                              name: item.name,
+                              slug: item.slug,
+                              image: item.image,
+                              price: item.price,
+                              dietary: item.dietary,
+                              allergens: item.allergens,
+                              spiceLevel: item.spiceLevel,
+                              collectionPointId:
+                                item.collectionPointId || undefined,
+                              category: item.category,
+                            });
+                            toast.success(`${item.name} added`);
+                          }}
+                          className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-forest px-3 text-[11px] font-bold text-rice transition hover:bg-sumi"
+                        >
+                          <Plus className="size-3.5" aria-hidden="true" />
+                          Add
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
             </div>
             <div className="border-t border-sumi/10 bg-rice px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4">
               <div className="flex items-center justify-between text-sm">

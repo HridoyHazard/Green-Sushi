@@ -154,10 +154,18 @@ export function CheckoutForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...values,
-          items: items.map((item) => ({
-            id: item.id,
-            quantity: item.quantity,
-          })),
+          items: items.map((item) =>
+            item.customMaki
+              ? {
+                  id: "custom-maki",
+                  quantity: item.quantity,
+                  customMaki: item.customMaki,
+                }
+              : {
+                  id: item.menuItemId ?? item.id,
+                  quantity: item.quantity,
+                },
+          ),
           clientRequestId: requestId.current,
         }),
       });

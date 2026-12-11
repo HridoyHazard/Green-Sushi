@@ -55,6 +55,8 @@ async function main() {
   const cityWrongRequestId = randomUUID();
   const cityRightRequestId = randomUUID();
   const insufficientPointsRequestId = randomUUID();
+  const customMakiRequestId = randomUUID();
+  const tamperedMakiRequestId = randomUUID();
   const smokeEmail = `smoke-${Date.now()}@example.com`;
   const customerEmail = `customer-${Date.now()}@example.com`;
   const customerPassword = "SmokeTest2026!";
@@ -474,6 +476,88 @@ async function main() {
       `got ${insufficientPoints.status}`,
     );
 
+    // Build-your-own maki: priced server-side from the shared option tables.
+    const customMaki = {
+      base: "white-rice",
+      filling: "salmon",
+      sauce: "spicy-mayo",
+      extras: ["sesame"],
+    };
+    const customOrder = await fetch(`${baseUrl}/api/orders`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", cookie: freshCookie },
+      body: JSON.stringify({
+        ...orderBody,
+        items: [{ id: "custom-maki", quantity: 2, customMaki }],
+        discountCode: "",
+        clientRequestId: customMakiRequestId,
+      }),
+    });
+    check(
+      "custom maki order is created",
+      customOrder.status === 201,
+      `got ${customOrder.status}`,
+    );
+    const storedCustom = await Order.findOne({
+      clientRequestId: customMakiRequestId,
+    }).lean();
+    let expectedCustomPrice: number | null = null;
+    try {
+      const { customMakiSummary } = await import("../src/lib/maki");
+      expectedCustomPrice = customMakiSummary(customMaki)?.price ?? null;
+    } catch {
+      expectedCustomPrice = null;
+    }
+    check(
+      "custom maki is repriced from the shared tables",
+      expectedCustomPrice !== null &&
+        storedCustom?.items?.[0]?.price === expectedCustomPrice,
+      `stored ${storedCustom?.items?.[0]?.price ?? "none"}, expected ${expectedCustomPrice ?? "unknown"}`,
+    );
+
+    const tamperedMaki = await fetch(`${baseUrl}/api/orders`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", cookie: freshCookie },
+      body: JSON.stringify({
+        ...orderBody,
+        items: [
+          {
+            id: "custom-maki",
+            quantity: 1,
+            customMaki: { ...customMaki, filling: "unicorn" },
+          },
+        ],
+        discountCode: "",
+        clientRequestId: tamperedMakiRequestId,
+      }),
+    });
+    check(
+      "tampered custom maki option is rejected",
+      tamperedMaki.status === 422,
+      `got ${tamperedMaki.status}`,
+    );
+
+    const menuApi = await fetch(`${baseUrl}/api/menu`);
+    let menuApiBody: { slug?: string }[] = [];
+    try {
+      menuApiBody = (await menuApi.json()) as { slug?: string }[];
+    } catch {
+      menuApiBody = [];
+    }
+    check(
+      "menu API returns the live menu",
+      menuApi.status === 200 &&
+        Array.isArray(menuApiBody) &&
+        menuApiBody.some((item) => item.slug === "house-roll"),
+      `got ${menuApi.status}`,
+    );
+
+    const menuSpecialHtml = await (await fetch(`${baseUrl}/menu`)).text();
+    check(
+      "menu shows the daily special banner",
+      menuSpecialHtml.includes("Today's special"),
+    );
+
     const badOrder = await fetch(`${baseUrl}/api/orders`, {
       method: "POST",
       headers: { "Content-Type": "application/json", cookie: freshCookie },
@@ -766,6 +850,8 @@ async function main() {
           cityWrongRequestId,
           cityRightRequestId,
           insufficientPointsRequestId,
+          customMakiRequestId,
+          tamperedMakiRequestId,
         ],
       },
     });

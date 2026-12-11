@@ -1,5 +1,6 @@
 import { model, models, Schema, type Model } from "mongoose";
 import { ORDER_STATUSES, type OrderStatus } from "@/lib/constants";
+import type { CustomMakiInput } from "@/lib/maki";
 import type { OrderItemData } from "@/lib/types";
 
 export interface OrderDocument {
@@ -34,6 +35,19 @@ const orderItemSchema = new Schema<OrderItemData>(
     name: { type: String, required: true },
     price: { type: Number, required: true, min: 0 },
     quantity: { type: Number, required: true, min: 1, max: 20 },
+    allergens: { type: [String], default: [] },
+    customMaki: {
+      type: new Schema<CustomMakiInput>(
+        {
+          base: { type: String, required: true },
+          filling: { type: String, required: true },
+          sauce: { type: String, required: true },
+          extras: { type: [String], default: [] },
+        },
+        { _id: false },
+      ),
+      required: false,
+    },
   },
   { _id: false },
 );

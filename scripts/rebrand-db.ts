@@ -43,6 +43,10 @@ async function rebrand() {
   ] as const) {
     await MenuItem.updateOne({ slug }, { $set: { spiceLevel } });
   }
+  await MenuItem.updateOne(
+    { slug: "yuzu-salmon-poke" },
+    { $set: { dailySpecial: true } },
+  );
 
   await Testimonial.updateOne(
     { quote: /Garden Maki was the surprise/ },

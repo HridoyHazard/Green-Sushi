@@ -11,9 +11,11 @@ import {
 } from "react";
 
 import type { DietaryTag } from "@/lib/constants";
+import type { CustomMakiInput } from "@/lib/maki";
 
 export type CartLine = {
   id: string;
+  menuItemId?: string;
   name: string;
   slug: string;
   image: string;
@@ -23,6 +25,8 @@ export type CartLine = {
   allergens?: string[];
   spiceLevel?: number;
   collectionPointId?: string;
+  category?: string;
+  customMaki?: CustomMakiInput;
 };
 
 type AddableItem = Omit<CartLine, "quantity">;

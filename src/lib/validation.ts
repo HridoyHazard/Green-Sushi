@@ -158,12 +158,21 @@ export const menuItemInputSchema = z.object({
       "Choose a collection point or leave it available everywhere",
     )
     .default(""),
+  dailySpecial: z.boolean().default(false),
   sortOrder: z.coerce.number().int().min(0).max(999),
 });
 
 export const checkoutItemSchema = z.object({
   id: z.string().min(1),
   quantity: z.coerce.number().int().min(1).max(20),
+  customMaki: z
+    .object({
+      base: z.string().trim().min(1).max(40),
+      filling: z.string().trim().min(1).max(40),
+      sauce: z.string().trim().min(1).max(40),
+      extras: z.array(z.string().trim().min(1).max(40)).max(4).default([]),
+    })
+    .optional(),
 });
 
 const checkoutFields = {

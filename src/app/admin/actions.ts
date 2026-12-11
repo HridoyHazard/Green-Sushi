@@ -152,6 +152,7 @@ export async function saveMenuItemAction(
     featured: formData.get("featured") === "on",
     available: formData.get("available") === "on",
     spiceLevel: text(formData, "spiceLevel", "0"),
+    dailySpecial: formData.get("dailySpecial") === "on",
     collectionPointId: text(formData, "collectionPointId"),
     sortOrder: text(formData, "sortOrder", "0"),
   };

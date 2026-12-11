@@ -216,6 +216,7 @@ async function seed() {
         featured: false,
         available: true,
         spiceLevel: 1,
+        dailySpecial: true,
         sortOrder: 110,
       },
       {

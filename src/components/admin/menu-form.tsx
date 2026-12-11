@@ -300,6 +300,21 @@ export function MenuForm({ item }: { item?: MenuItemData }) {
           <label className="flex items-start gap-3 rounded-xl border border-sumi/10 p-3.5">
             <input
               type="checkbox"
+              name="dailySpecial"
+              defaultChecked={item?.dailySpecial ?? false}
+              className="mt-0.5 size-4 accent-forest"
+            />
+            <span>
+              <span className="block text-sm font-semibold">Today&apos;s special</span>
+              <span className="block text-[11px] text-sumi/45">
+                Shown in the daily special banner on the home page and menu
+                (with a sold-out state when unavailable).
+              </span>
+            </span>
+          </label>
+          <label className="flex items-start gap-3 rounded-xl border border-sumi/10 p-3.5">
+            <input
+              type="checkbox"
               name="featured"
               defaultChecked={item?.featured ?? false}
               className="mt-0.5 size-4 accent-forest"
