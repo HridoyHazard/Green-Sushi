@@ -2,7 +2,11 @@ import Image from "next/image";
 import { Leaf } from "lucide-react";
 import { AddToCartButton } from "./add-to-cart-button";
 import { Badge } from "@/components/ui/badge";
-import { DIETARY_TAGS, MENU_CATEGORIES } from "@/lib/constants";
+import {
+  collectionPointLabel,
+  DIETARY_TAGS,
+  MENU_CATEGORIES,
+} from "@/lib/constants";
 import type { MenuItemData } from "@/lib/types";
 import { cn, formatPrice } from "@/lib/utils";
 
@@ -43,6 +47,11 @@ export function MenuItemCard({
           className="object-cover transition duration-700 group-hover:scale-[1.04]"
         />
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+          {item.collectionPointId ? (
+            <Badge variant="yuzu" className="backdrop-blur">
+              {collectionPointLabel(item.collectionPointId)} only
+            </Badge>
+          ) : null}
           {item.dietary.slice(0, 2).map((tag) => (
             <Badge
               key={tag}

@@ -145,6 +145,19 @@ export const menuItemInputSchema = z.object({
   featured: z.boolean(),
   available: z.boolean(),
   spiceLevel: z.coerce.number().int().min(0).max(3).default(0),
+  collectionPointId: z
+    .string()
+    .trim()
+    .max(40)
+    .refine(
+      (value) =>
+        value === "" ||
+        COLLECTION_POINT_VALUES.includes(
+          value as (typeof COLLECTION_POINT_VALUES)[number],
+        ),
+      "Choose a collection point or leave it available everywhere",
+    )
+    .default(""),
   sortOrder: z.coerce.number().int().min(0).max(999),
 });
 

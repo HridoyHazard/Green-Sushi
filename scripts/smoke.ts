@@ -52,6 +52,8 @@ async function main() {
   const missingPointRequestId = randomUUID();
   const invalidPointRequestId = randomUUID();
   const deliveryRequestId = randomUUID();
+  const cityWrongRequestId = randomUUID();
+  const cityRightRequestId = randomUUID();
   const smokeEmail = `smoke-${Date.now()}@example.com`;
   const customerEmail = `customer-${Date.now()}@example.com`;
   const customerPassword = "SmokeTest2026!";
@@ -467,6 +469,55 @@ async function main() {
     });
     check("empty basket is rejected", badOrder.status === 422, `got ${badOrder.status}`);
 
+    // City-only rolls: the Leeds roll only collects in Leeds.
+    const cityRoll = await MenuItem.findOne({ slug: "leeds-roll" }).lean();
+    check("leeds city roll is seeded", Boolean(cityRoll));
+    if (cityRoll) {
+      const cityBody = {
+        ...orderBody,
+        items: [{ id: cityRoll._id.toString(), quantity: 1 }],
+        discountCode: "",
+      };
+      const wrongCity = await fetch(`${baseUrl}/api/orders`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: freshCookie },
+        body: JSON.stringify({
+          ...cityBody,
+          collectionPoint: "london",
+          clientRequestId: cityWrongRequestId,
+        }),
+      });
+      check(
+        "city roll is rejected at the wrong point",
+        wrongCity.status === 422,
+        `got ${wrongCity.status}`,
+      );
+      const rightCity = await fetch(`${baseUrl}/api/orders`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: freshCookie },
+        body: JSON.stringify({
+          ...cityBody,
+          collectionPoint: "leeds",
+          clientRequestId: cityRightRequestId,
+        }),
+      });
+      check(
+        "city roll is accepted at its own point",
+        rightCity.status === 201,
+        `got ${rightCity.status}`,
+      );
+    }
+
+    const { buildTimeWindows } = await import("../src/lib/time-windows");
+    const windows = buildTimeWindows(new Date(2026, 11, 11, 10, 45));
+    check(
+      "checkout offers timed windows",
+      windows[0] === "As soon as possible" &&
+        windows.some((w) => /^Today \d{2}:\d{2}–\d{2}:\d{2}$/.test(w)) &&
+        windows.some((w) => /^Tomorrow 11:30–12:00$/.test(w)),
+      windows.join(" | "),
+    );
+
     console.log("\nEnquiry and review");
     const inquiryResponse = await fetch(`${baseUrl}/api/inquiries`, {
       method: "POST",
@@ -640,6 +691,21 @@ async function main() {
       accountRepeatHtml.includes("Thursday") &&
         accountRepeatHtml.includes("Manchester collection"),
     );
+
+    const pointsIndex = await fetch(`${baseUrl}/collection-points`);
+    const pointsIndexHtml = await pointsIndex.text();
+    check(
+      "collection points index lists the cities",
+      pointsIndex.status === 200 && pointsIndexHtml.includes("Manchester"),
+      `got ${pointsIndex.status}`,
+    );
+    const leedsPage = await fetch(`${baseUrl}/collection-points/leeds`);
+    const leedsHtml = await leedsPage.text();
+    check(
+      "leeds collection point page renders",
+      leedsPage.status === 200 && leedsHtml.includes("Leeds"),
+      `got ${leedsPage.status}`,
+    );
   } finally {
     await Order.deleteMany({
       clientRequestId: {
@@ -650,6 +716,8 @@ async function main() {
           missingPointRequestId,
           invalidPointRequestId,
           deliveryRequestId,
+          cityWrongRequestId,
+          cityRightRequestId,
         ],
       },
     });

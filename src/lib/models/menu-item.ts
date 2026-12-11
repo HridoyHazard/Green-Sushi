@@ -19,6 +19,7 @@ export interface MenuItemDocument {
   featured: boolean;
   available: boolean;
   spiceLevel: number;
+  collectionPointId: string;
   sortOrder: number;
   createdAt: Date;
   updatedAt: Date;
@@ -54,6 +55,7 @@ const menuItemSchema = new Schema<MenuItemDocument>(
     featured: { type: Boolean, default: false, index: true },
     available: { type: Boolean, default: true, index: true },
     spiceLevel: { type: Number, default: 0, min: 0, max: 3 },
+    collectionPointId: { type: String, default: "", trim: true, maxlength: 40 },
     sortOrder: { type: Number, default: 0 },
   },
   { timestamps: true },

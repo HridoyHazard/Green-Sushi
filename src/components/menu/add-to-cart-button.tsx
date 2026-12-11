@@ -31,6 +31,7 @@ export function AddToCartButton({
           dietary: item.dietary,
           allergens: item.allergens,
           spiceLevel: item.spiceLevel,
+          collectionPointId: item.collectionPointId || undefined,
         });
         toast.success(`${item.name} added`, {
           description: "Your box is waiting at checkout.",

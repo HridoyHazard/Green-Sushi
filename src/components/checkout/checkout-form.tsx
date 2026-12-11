@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -17,21 +17,13 @@ import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { COLLECTION_POINTS } from "@/lib/constants";
 import { tasteConflicts } from "@/lib/taste";
+import { buildTimeWindows } from "@/lib/time-windows";
 import { checkoutFormSchema } from "@/lib/validation";
 import type { CustomerProfile, SiteContentData } from "@/lib/types";
 import { cn, formatPrice } from "@/lib/utils";
 
 type CheckoutFormInput = z.input<typeof checkoutFormSchema>;
 type CheckoutFormValues = z.output<typeof checkoutFormSchema>;
-
-const TIME_OPTIONS = [
-  "As soon as possible",
-  "In 30 minutes",
-  "In 1 hour",
-  "In 2 hours",
-  "This evening",
-  "Tomorrow lunchtime",
-];
 
 export function CheckoutForm({
   content,
@@ -80,6 +72,8 @@ export function CheckoutForm({
   });
 
   const fulfilment = watch("fulfilment");
+  const selectedPoint = watch("collectionPoint");
+  const timeOptions = useMemo(buildTimeWindows, []);
   const discountCode = watch("discountCode")?.trim().toUpperCase();
   const studentDiscount =
     discountCode === content.studentCode.trim().toUpperCase();
@@ -104,6 +98,16 @@ export function CheckoutForm({
     })),
     defaults?.taste,
   );
+  const cityConflicts = items
+    .filter(
+      (item) =>
+        item.collectionPointId &&
+        !(
+          fulfilment === "collection" &&
+          item.collectionPointId === selectedPoint
+        ),
+    )
+    .map((item) => item.name);
 
   useEffect(() => {
     // Don't bounce to the menu when the basket empties because the order was placed.
@@ -377,10 +381,10 @@ export function CheckoutForm({
                 Requested time
               </label>
               <Select id="checkout-time" {...register("requestedFor")}>
-                {initialWhen && !TIME_OPTIONS.includes(initialWhen) ? (
+                {initialWhen && !timeOptions.includes(initialWhen) ? (
                   <option value={initialWhen}>{initialWhen}</option>
                 ) : null}
-                {TIME_OPTIONS.map((option) => (
+                {timeOptions.map((option) => (
                   <option key={option} value={option}>
                     {option}
                   </option>
@@ -435,6 +439,16 @@ export function CheckoutForm({
               <span className="font-semibold">Outside your taste profile: </span>
               {conflicts.join(", ")}. You can still order them — just flagging
               it against the choices on your account.
+            </p>
+          ) : null}
+          {cityConflicts.length > 0 ? (
+            <p
+              role="alert"
+              className="mt-4 rounded-xl border border-yuzu/50 bg-yuzu/25 px-4 py-3 text-xs leading-5 text-sumi/75"
+            >
+              <span className="font-semibold">City-only dishes: </span>
+              {cityConflicts.join(", ")} can only be collected from their own
+              point. Choose that point above or remove them.
             </p>
           ) : null}
           <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-2xl border border-sumi/15 bg-washi/45 p-4">

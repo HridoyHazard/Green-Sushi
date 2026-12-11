@@ -41,6 +41,7 @@ export type MenuItemData = {
   featured: boolean;
   available: boolean;
   spiceLevel: number;
+  collectionPointId: string;
   sortOrder: number;
 };
 

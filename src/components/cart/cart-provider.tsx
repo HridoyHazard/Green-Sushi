@@ -22,6 +22,7 @@ export type CartLine = {
   dietary?: DietaryTag[];
   allergens?: string[];
   spiceLevel?: number;
+  collectionPointId?: string;
 };
 
 type AddableItem = Omit<CartLine, "quantity">;

@@ -16,6 +16,7 @@ export type ResolvedLine = {
   dietary: DietaryTag[];
   allergens: string[];
   spiceLevel: number;
+  collectionPointId?: string;
   quantity: number;
   available: boolean;
 };
@@ -52,6 +53,7 @@ export function ReorderActions({
           dietary: line.dietary,
           allergens: line.allergens,
           spiceLevel: line.spiceLevel,
+          collectionPointId: line.collectionPointId || undefined,
         },
         line.quantity,
       );

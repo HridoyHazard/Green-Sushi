@@ -134,3 +134,39 @@ export const WEEKDAY_NAMES = [
 export function collectionPointLabel(id: string | null | undefined): string {
   return COLLECTION_POINTS.find((point) => point.id === id)?.label ?? "";
 }
+
+export const COLLECTION_POINT_DETAILS: Record<
+  CollectionPointId,
+  { blurb: string; nearby: string }
+> = {
+  london: {
+    blurb:
+      "Our first collection point, serving central London lunchtimes and evenings. Order ahead and your box is cut, packed plastic-free and waiting by the counter.",
+    nearby: "City workers, South Bank strollers and Zone 1 students.",
+  },
+  birmingham: {
+    blurb:
+      "A compact counter in Birmingham for students, office lunches and after-work boxes. Collection slots fill fast on Fridays — order ahead.",
+    nearby: "City-centre offices, campuses and shoppers on a lunch break.",
+  },
+  manchester: {
+    blurb:
+      "Made for Manchester's student houses and studio flats: fast pickup, the same plastic-free packing, and a city roll you can only get here.",
+    nearby: "Students, gig-goers and anyone crossing the city centre.",
+  },
+  leeds: {
+    blurb:
+      "Short walks, short queues. The Leeds point serves the city centre and university side of town with made-to-order boxes and the Leeds-only roll.",
+    nearby: "University students and city-centre workers.",
+  },
+  bristol: {
+    blurb:
+      "Independent-minded Bristol gets a point with harbour-side pickup energy: order on the way home, collect without the plastic.",
+    nearby: "Harbourside workers, students and weekend wanderers.",
+  },
+  glasgow: {
+    blurb:
+      "Our furthest-north point, serving Glasgow with the same small-batch menu and a roll made only for this city.",
+    nearby: "City-centre students, office lunches and gig nights.",
+  },
+};

@@ -69,6 +69,7 @@ export default async function AccountPage() {
         dietary: item?.dietary ?? [],
         allergens: item?.allergens ?? [],
         spiceLevel: item?.spiceLevel ?? 0,
+        collectionPointId: item?.collectionPointId ?? "",
         quantity: line.quantity,
         available: Boolean(item?.available),
       };

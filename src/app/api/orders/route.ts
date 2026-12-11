@@ -115,6 +115,31 @@ export async function POST(request: Request) {
       quantity: quantityById.get(doc._id.toString()) ?? 1,
     }));
 
+    // City rolls only travel to their own collection point.
+    for (const doc of menuDocs) {
+      const pointId = (doc as unknown as { collectionPointId?: string })
+        .collectionPointId;
+      if (
+        pointId &&
+        !(
+          data.fulfilment === "collection" &&
+          data.collectionPoint === pointId
+        )
+      ) {
+        return jsonResponse(
+          {
+            error: `${doc.name} is only available for collection at its own point.`,
+            fieldErrors: {
+              items: [
+                `${doc.name} can only be collected from its home point — choose that point or remove it.`,
+              ],
+            },
+          },
+          422,
+        );
+      }
+    }
+
     const subtotal = items.reduce(
       (sum, item) => sum + item.price * item.quantity,
       0,

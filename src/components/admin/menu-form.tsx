@@ -12,6 +12,7 @@ import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import {
   ALLERGENS,
+  COLLECTION_POINTS,
   DIETARY_TAGS,
   MENU_CATEGORIES,
 } from "@/lib/constants";
@@ -164,6 +165,28 @@ export function MenuForm({ item }: { item?: MenuItemData }) {
               <option value="3">Hot</option>
             </Select>
             <FieldError message={errors.spiceLevel?.[0]} />
+          </div>
+          <div>
+            <label className="field-label" htmlFor="menu-collectionPoint">
+              Collection point only (optional)
+            </label>
+            <Select
+              id="menu-collectionPoint"
+              name="collectionPointId"
+              defaultValue={item?.collectionPointId ?? ""}
+              aria-invalid={Boolean(errors.collectionPointId)}
+            >
+              <option value="">Available everywhere</option>
+              {COLLECTION_POINTS.map((point) => (
+                <option key={point.id} value={point.id}>
+                  {point.label} only
+                </option>
+              ))}
+            </Select>
+            <p className="mt-1 text-[10px] text-sumi/40">
+              City rolls can only be collected from this point.
+            </p>
+            <FieldError message={errors.collectionPointId?.[0]} />
           </div>
           <div>
             <label className="field-label" htmlFor="menu-sortOrder">
