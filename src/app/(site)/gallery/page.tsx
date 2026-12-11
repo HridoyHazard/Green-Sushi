@@ -6,12 +6,19 @@ import { PageHero } from "@/components/site/page-hero";
 import { Reveal } from "@/components/ui/reveal";
 import { buttonVariants } from "@/components/ui/button";
 import { GALLERY } from "@/lib/content";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Gallery",
   description:
     "A look at the sushi, the kitchen and the packaging at Green Sushi.",
   alternates: { canonical: "/gallery" },
+};
+
+const spanClass: Record<(typeof GALLERY)[number]["span"], string> = {
+  big: "sm:col-span-2 sm:row-span-2",
+  wide: "sm:col-span-2",
+  normal: "",
 };
 
 export default function GalleryPage() {
@@ -37,12 +44,12 @@ export default function GalleryPage() {
 
       <section className="bg-rice py-10 sm:py-14">
         <div className="container-page">
-          <div className="grid auto-rows-[13rem] grid-cols-1 gap-4 sm:grid-cols-3 sm:auto-rows-[15rem] lg:grid-cols-4">
+          <div className="grid auto-rows-[13rem] grid-cols-1 gap-4 sm:grid-cols-2 sm:auto-rows-[15rem] lg:grid-cols-4">
             {GALLERY.map((image, index) => (
               <Reveal
                 key={`${image.src}-${index}`}
                 delay={Math.min(index * 0.03, 0.24)}
-                className="relative"
+                className={cn("relative", spanClass[image.span])}
               >
                 <figure className="group relative h-full overflow-hidden rounded-2xl border border-sumi/10 bg-mist">
                   <Image
@@ -51,14 +58,23 @@ export default function GalleryPage() {
                     fill
                     preload={index === 0}
                     fetchPriority={index === 0 ? "high" : undefined}
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 33vw, 25vw"
+                    sizes={
+                      image.span === "normal"
+                        ? "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                        : "(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 50vw"
+                    }
                     className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:scale-110"
                     quality={75}
                   />
                   {/* Caption is always visible: group-hover never fires on touch,
                       so hiding it left every caption unreachable on phones. */}
                   <div className="absolute inset-0 bg-gradient-to-t from-sumi/70 via-transparent to-transparent" />
-                  <figcaption className="absolute inset-x-0 bottom-0 p-4 text-xs font-semibold text-rice">
+                  <figcaption
+                    className={cn(
+                      "absolute inset-x-0 bottom-0 p-4 text-xs font-semibold text-rice",
+                      image.span === "big" && "sm:p-5 sm:text-sm",
+                    )}
+                  >
                     {image.caption}
                   </figcaption>
                 </figure>
