@@ -394,6 +394,7 @@ async function seed() {
       {
         name: "Pilot tasting guest",
         location: "London",
+        dish: "Garden Maki",
         rating: 5,
         quote:
           "The Garden Maki was the surprise — crisp, fresh and not an afterthought to the fish. The box came home without a scrap of plastic.",
@@ -404,6 +405,7 @@ async function seed() {
       {
         name: "Pilot tasting guest",
         location: "University student",
+        dish: "Student Bento",
         rating: 5,
         quote:
           "The student bento made a study night feel like a treat. Generous, genuinely fresh, and the allergen notes made choosing easy.",
@@ -414,6 +416,7 @@ async function seed() {
       {
         name: "Pilot tasting guest",
         location: "Manchester",
+        dish: "The House Roll",
         rating: 4,
         quote:
           "Loved the House Roll. I would take a little more heat in the spicy tuna, but the rice and fish were spot on.",

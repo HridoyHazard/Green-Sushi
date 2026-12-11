@@ -3,6 +3,8 @@ import { model, models, Schema, type Model } from "mongoose";
 export interface TestimonialDocument {
   name: string;
   location: string;
+  dish: string;
+  imageUrl: string;
   email: string;
   rating: number;
   quote: string;
@@ -17,6 +19,8 @@ const testimonialSchema = new Schema<TestimonialDocument>(
   {
     name: { type: String, required: true, trim: true, maxlength: 60 },
     location: { type: String, default: "", trim: true, maxlength: 60 },
+    dish: { type: String, default: "", trim: true, maxlength: 80 },
+    imageUrl: { type: String, default: "", trim: true, maxlength: 500 },
     email: {
       type: String,
       default: "",

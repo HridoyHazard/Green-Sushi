@@ -635,6 +635,8 @@ async function main() {
       body: JSON.stringify({
         name: "Smoke Test",
         location: "London",
+        dish: "Garden Maki",
+        imageUrl: "https://example.com/garden-maki.jpg",
         email: smokeEmail,
         rating: 5,
         quote: "Automated smoke test review for the kitchen. Safe to delete.",
@@ -644,6 +646,11 @@ async function main() {
     check("review is submitted for moderation", reviewResponse.status === 201, `got ${reviewResponse.status}`);
     const pendingReview = await Testimonial.findOne({ email: smokeEmail }).lean();
     check("review is not auto-approved", Boolean(pendingReview) && pendingReview?.approved === false);
+    check(
+      "review is linked to its dish",
+      (pendingReview as { dish?: string } | null)?.dish === "Garden Maki",
+      `stored ${(pendingReview as { dish?: string } | null)?.dish || "none"}`,
+    );
 
     console.log("\nDatabase checks");
     const storedOrder = await Order.findOne({ clientRequestId }).lean();
@@ -836,6 +843,11 @@ async function main() {
       "leeds collection point page renders",
       leedsPage.status === 200 && leedsHtml.includes("Leeds"),
       `got ${leedsPage.status}`,
+    );
+    const offersHtml = await (await fetch(`${baseUrl}/offers`)).text();
+    check(
+      "offers page has the group planner",
+      offersHtml.includes("Feeding"),
     );
   } finally {
     await Order.deleteMany({

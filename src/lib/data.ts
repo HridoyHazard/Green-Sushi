@@ -53,6 +53,8 @@ function mapTestimonial(doc: WithId<TestimonialDocument>): TestimonialData {
     id: doc._id.toString(),
     name: doc.name,
     location: doc.location || "",
+    dish: doc.dish ?? "",
+    imageUrl: doc.imageUrl ?? "",
     rating: doc.rating,
     quote: doc.quote,
     approved: Boolean(doc.approved),

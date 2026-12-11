@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field-error";
 import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { testimonialSchema } from "@/lib/validation";
 import { cn } from "@/lib/utils";
@@ -16,7 +17,7 @@ import { cn } from "@/lib/utils";
 type TestimonialInput = z.input<typeof testimonialSchema>;
 type TestimonialValues = z.output<typeof testimonialSchema>;
 
-export function TestimonialForm() {
+export function TestimonialForm({ dishes = [] }: { dishes?: string[] }) {
   const [sent, setSent] = useState(false);
   const [serverError, setServerError] = useState("");
 
@@ -32,6 +33,8 @@ export function TestimonialForm() {
     defaultValues: {
       name: "",
       location: "",
+      dish: "",
+      imageUrl: "",
       email: "",
       rating: 5,
       quote: "",
@@ -142,6 +145,36 @@ export function TestimonialForm() {
           {...register("email")}
         />
         <FieldError message={errors.email?.message} />
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label className="field-label" htmlFor="review-dish">
+            Dish (optional)
+          </label>
+          <Select id="review-dish" aria-invalid={Boolean(errors.dish)} {...register("dish")}>
+            <option value="">General feedback</option>
+            {dishes.map((dish) => (
+              <option key={dish} value={dish}>
+                {dish}
+              </option>
+            ))}
+          </Select>
+          <FieldError message={errors.dish?.message} />
+        </div>
+        <div>
+          <label className="field-label" htmlFor="review-photo">
+            Photo link (optional)
+          </label>
+          <Input
+            id="review-photo"
+            type="url"
+            placeholder="https://…"
+            aria-invalid={Boolean(errors.imageUrl)}
+            {...register("imageUrl")}
+          />
+          <FieldError message={errors.imageUrl?.message} />
+        </div>
       </div>
 
       <fieldset>

@@ -285,6 +285,22 @@ export const inquirySchema = z.object({
 export const testimonialSchema = z.object({
   name: z.string().trim().min(2, "Enter your name").max(60),
   location: z.string().trim().max(60).optional().default(""),
+  dish: z.string().trim().max(80).optional().default(""),
+  imageUrl: z
+    .union([
+      z.literal(""),
+      z
+        .string()
+        .trim()
+        .max(500)
+        .url("Paste a full https:// photo link")
+        .refine(
+          (value) => value.startsWith("https://"),
+          "Photo links must start with https://",
+        ),
+    ])
+    .optional()
+    .default(""),
   email: z
     .union([z.literal(""), z.string().trim().email("Enter a valid email address")])
     .optional()

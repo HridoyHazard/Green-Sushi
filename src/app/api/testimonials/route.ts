@@ -56,6 +56,8 @@ export async function POST(request: Request) {
       await Testimonial.create({
         name: data.name,
         location: data.location,
+        dish: data.dish,
+        imageUrl: data.imageUrl,
         email: data.email,
         rating: data.rating,
         quote: data.quote,

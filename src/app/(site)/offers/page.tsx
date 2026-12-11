@@ -12,7 +12,8 @@ import { PageHero } from "@/components/site/page-hero";
 import { Reveal } from "@/components/ui/reveal";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { getSiteContent } from "@/lib/data";
+import { GroupPlanner } from "@/components/offers/group-planner";
+import { getMenuItems, getSiteContent } from "@/lib/data";
 import { formatPrice } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -26,6 +27,9 @@ export const revalidate = 300;
 
 export default async function OffersPage() {
   const content = await getSiteContent();
+  const bundles = (await getMenuItems()).filter(
+    (item) => item.category === "bundles",
+  );
 
   return (
     <>
@@ -152,6 +156,10 @@ export default async function OffersPage() {
               </Link>
             </article>
           </Reveal>
+        </div>
+
+        <div className="container-page mt-10">
+          <GroupPlanner bundles={bundles} />
         </div>
 
         <div className="container-page mt-10">

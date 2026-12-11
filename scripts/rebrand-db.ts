@@ -57,6 +57,18 @@ async function rebrand() {
     { $set: { location: "University student" } },
   );
   await Testimonial.updateOne(
+    { quote: /Garden Maki was the surprise/ },
+    { $set: { dish: "Garden Maki" } },
+  );
+  await Testimonial.updateOne(
+    { quote: /student bento made a study night/ },
+    { $set: { dish: "Student Bento" } },
+  );
+  await Testimonial.updateOne(
+    { quote: /Loved the House Roll/ },
+    { $set: { dish: "The House Roll" } },
+  );
+  await Testimonial.updateOne(
     { quote: /Loved the Ipswich Roll/ },
     {
       $set: {

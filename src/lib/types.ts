@@ -50,6 +50,8 @@ export type TestimonialData = {
   id: string;
   name: string;
   location: string;
+  dish: string;
+  imageUrl: string;
   rating: number;
   quote: string;
   approved: boolean;

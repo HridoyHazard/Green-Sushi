@@ -5,7 +5,7 @@ import { TestimonialCard } from "@/components/site/testimonial-card";
 import { TestimonialForm } from "@/components/forms/testimonial-form";
 import { Reveal } from "@/components/ui/reveal";
 import { Badge } from "@/components/ui/badge";
-import { getApprovedTestimonials } from "@/lib/data";
+import { getApprovedTestimonials, getMenuItems } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Reviews",
@@ -18,6 +18,7 @@ export const revalidate = 120;
 
 export default async function TestimonialsPage() {
   const testimonials = await getApprovedTestimonials({ limit: 30 });
+  const dishes = (await getMenuItems()).map((item) => item.name);
   const average =
     testimonials.length > 0
       ? testimonials.reduce((sum, item) => sum + item.rating, 0) /
@@ -99,7 +100,7 @@ export default async function TestimonialsPage() {
               </ul>
             </div>
             <div>
-              <TestimonialForm />
+              <TestimonialForm dishes={dishes} />
             </div>
           </div>
         </div>

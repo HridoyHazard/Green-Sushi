@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import { Stars } from "@/components/ui/stars";
 import type { TestimonialData } from "@/lib/types";
@@ -17,6 +18,19 @@ export function TestimonialCard({
         className,
       )}
     >
+      {testimonial.imageUrl ? (
+        <div className="relative mb-4 aspect-[16/9] overflow-hidden rounded-xl bg-mist">
+          {/* Hosted by the reviewer; loaded directly, not through the optimizer. */}
+          <Image
+            src={testimonial.imageUrl}
+            alt=""
+            fill
+            sizes="(max-width: 768px) 100vw, 33vw"
+            unoptimized
+            className="object-cover"
+          />
+        </div>
+      ) : null}
       <div className="flex items-center justify-between gap-3">
         <Stars rating={testimonial.rating} />
         {testimonial.pilot ? (
@@ -32,7 +46,10 @@ export function TestimonialCard({
         </span>
         <span>
           <span className="block text-xs font-semibold">{testimonial.name}</span>
-          <span className="block text-[10px] text-sumi/45">{testimonial.location}</span>
+          <span className="block text-[10px] text-sumi/45">
+            {testimonial.location}
+            {testimonial.dish ? ` · on ${testimonial.dish}` : ""}
+          </span>
         </span>
       </figcaption>
     </figure>

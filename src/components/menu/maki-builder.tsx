@@ -24,7 +24,10 @@ export function MakiBuilder({ taste }: { taste?: TasteProfile }) {
   const [sauce, setSauce] = useState("spicy-mayo");
   const [extras, setExtras] = useState<string[]>(["sesame"]);
 
-  const input: CustomMakiInput = { base, filling, sauce, extras };
+  const input: CustomMakiInput = useMemo(
+    () => ({ base, filling, sauce, extras }),
+    [base, filling, sauce, extras],
+  );
   const summary = useMemo(() => customMakiSummary(input), [input]);
 
   const conflicts = useMemo(
