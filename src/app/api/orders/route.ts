@@ -260,7 +260,7 @@ export async function POST(request: Request) {
       const deductedUser = await User.findOneAndUpdate(
         { _id: session.sub, greenPoints: { $gte: pointsRedeemed } },
         { $inc: { greenPoints: -pointsRedeemed } },
-        { new: true },
+        { returnDocument: "after" },
       );
       if (!deductedUser) {
         // A concurrent retry may have created the order already; honour it

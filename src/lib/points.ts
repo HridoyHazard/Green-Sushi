@@ -19,7 +19,7 @@ export async function awardReturnPoints(orderId: string): Promise<boolean> {
       status: { $ne: "cancelled" },
     },
     { $set: { packagingReturnedAt: new Date() } },
-    { new: true },
+    { returnDocument: "after" },
   ).lean();
   if (!order) return false;
   if (order.customerId) {
@@ -52,7 +52,7 @@ export async function refundPointsForCancelledOrder(
       pointsRefunded: { $ne: true },
     },
     { $set: { pointsRefunded: true } },
-    { new: true },
+    { returnDocument: "after" },
   ).lean();
   if (!order || !order.customerId) return false;
   await User.updateOne(

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { z } from "zod";
 import { ArrowRight, Loader2, Minus, Plus, Trash2 } from "lucide-react";
@@ -49,7 +49,7 @@ export function CheckoutForm({
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     setError,
     formState: { errors, isSubmitting },
   } = useForm<CheckoutFormInput, unknown, CheckoutFormValues>({
@@ -72,10 +72,10 @@ export function CheckoutForm({
     },
   });
 
-  const fulfilment = watch("fulfilment");
-  const selectedPoint = watch("collectionPoint");
-  const timeOptions = useMemo(buildTimeWindows, []);
-  const discountCode = watch("discountCode")?.trim().toUpperCase();
+  const fulfilment = useWatch({ control, name: "fulfilment" });
+  const selectedPoint = useWatch({ control, name: "collectionPoint" });
+  const timeOptions = useMemo(() => buildTimeWindows(), []);
+  const discountCode = useWatch({ control, name: "discountCode" })?.trim().toUpperCase();
   const studentDiscount =
     discountCode === content.studentCode.trim().toUpperCase();
   const deliveryFee =
@@ -87,7 +87,7 @@ export function CheckoutForm({
   const discount = studentDiscount
     ? Math.round((subtotal * content.studentDiscount) / 100)
     : 0;
-  const redeemPoints = watch("redeemPoints");
+  const redeemPoints = useWatch({ control, name: "redeemPoints" });
   const pointsBalance = defaults?.greenPoints ?? 0;
   const pointsValue = redeemPoints
     ? Math.min(pointsBalance, Math.max(0, subtotal - discount))
@@ -216,7 +216,9 @@ export function CheckoutForm({
 
   return (
     <form
-      onSubmit={handleSubmit(onSubmit)}
+      onSubmit={(event) => {
+        void handleSubmit(onSubmit)(event);
+      }}
       noValidate
       className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-start"
     >

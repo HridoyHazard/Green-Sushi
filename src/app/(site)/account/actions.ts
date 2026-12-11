@@ -213,7 +213,7 @@ export async function changePasswordAction(
     const updated = await User.findByIdAndUpdate(
       session.sub,
       { $set: { passwordHash }, $inc: { tokenVersion: 1 } },
-      { new: true },
+      { returnDocument: "after" },
     ).lean();
 
     const token = await createCustomerToken({
