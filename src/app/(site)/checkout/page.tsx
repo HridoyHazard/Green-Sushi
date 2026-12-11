@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowUpRight, Lock, Leaf } from "lucide-react";
 import { CheckoutForm } from "@/components/checkout/checkout-form";
 import { requireCustomerPage } from "@/lib/auth";
+import { COLLECTION_POINT_VALUES } from "@/lib/constants";
 import { getCustomerProfile, getSiteContent } from "@/lib/data";
 
 export const metadata: Metadata = {
@@ -11,10 +12,21 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function CheckoutPage() {
+export default async function CheckoutPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ point?: string; when?: string }>;
+}) {
   const session = await requireCustomerPage("/checkout");
   const content = await getSiteContent();
   const profile = await getCustomerProfile(session.sub);
+  const { point, when } = await searchParams;
+  const initialPoint = COLLECTION_POINT_VALUES.includes(
+    point as (typeof COLLECTION_POINT_VALUES)[number],
+  )
+    ? point
+    : undefined;
+  const initialWhen = when?.trim().slice(0, 100) || undefined;
 
   return (
     <>
@@ -63,7 +75,12 @@ export default async function CheckoutPage() {
               </Link>
             </p>
           ) : null}
-          <CheckoutForm content={content} defaults={profile ?? undefined} />
+          <CheckoutForm
+            content={content}
+            defaults={profile ?? undefined}
+            initialPoint={initialPoint}
+            initialWhen={initialWhen}
+          />
           <p className="mt-10 border-t border-sumi/10 pt-5 text-[11px] leading-5 text-sumi/45">
             By placing an order you agree to our{" "}
             <Link href="/terms" className="font-semibold text-forest underline">

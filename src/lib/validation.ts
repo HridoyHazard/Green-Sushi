@@ -86,6 +86,18 @@ export const tasteProfileSchema = z.object({
 
 export type TasteProfileInput = z.infer<typeof tasteProfileSchema>;
 
+export const standingOrderScheduleSchema = z.object({
+  active: z.boolean(),
+  weekday: z.coerce.number().int().min(0).max(6),
+  time: z
+    .string()
+    .regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Enter a time such as 12:30"),
+  collectionPointId: z.enum(COLLECTION_POINT_VALUES, {
+    message: "Choose a collection point",
+  }),
+  sourceOrderId: z.string().min(1),
+});
+
 export const passwordChangeSchema = z
   .object({
     currentPassword: z.string().min(1, "Enter your current password"),

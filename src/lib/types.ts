@@ -14,6 +14,19 @@ export type TasteProfile = {
   noRawFish: boolean;
 };
 
+export type StandingOrderItem = {
+  menuItemId: string;
+  quantity: number;
+};
+
+export type StandingOrder = {
+  active: boolean;
+  weekday: number;
+  time: string;
+  collectionPointId: string;
+  items: StandingOrderItem[];
+};
+
 export type MenuItemData = {
   id: string;
   name: string;
@@ -125,6 +138,7 @@ export type CustomerProfile = {
   address: string;
   postcode: string;
   taste: TasteProfile;
+  standingOrder: StandingOrder;
 };
 
 export type AccountOrderSummary = {
@@ -136,7 +150,7 @@ export type AccountOrderSummary = {
   collectionPoint: string;
   total: number;
   createdAt: string;
-  items: { name: string; quantity: number }[];
+  items: { menuItemId: string; name: string; quantity: number }[];
 };
 
 export type ActionResult = {

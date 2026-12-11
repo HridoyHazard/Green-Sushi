@@ -121,6 +121,16 @@ export const COLLECTION_POINTS = [
   { id: "glasgow", label: "Glasgow" },
 ] as const satisfies readonly { id: CollectionPointId; label: string }[];
 
+export const WEEKDAY_NAMES = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+] as const;
+
 export function collectionPointLabel(id: string | null | undefined): string {
   return COLLECTION_POINTS.find((point) => point.id === id)?.label ?? "";
 }

@@ -8,8 +8,12 @@ import {
   Star,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { getDashboardData } from "@/lib/data";
-import { ORDER_STATUS_LABELS } from "@/lib/constants";
+import { getDashboardData, getStandingOrders } from "@/lib/data";
+import {
+  collectionPointLabel,
+  ORDER_STATUS_LABELS,
+  WEEKDAY_NAMES,
+} from "@/lib/constants";
 import { formatDate, formatPrice } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -19,6 +23,7 @@ export const metadata: Metadata = {
 
 export default async function AdminOverviewPage() {
   const data = await getDashboardData();
+  const standingOrders = await getStandingOrders();
 
   const stats = [
     {
@@ -195,6 +200,32 @@ export default async function AdminOverviewPage() {
             ) : (
               <p className="mt-3 text-xs leading-5 text-sumi/45">
                 Sales data appears after the first orders.
+              </p>
+            )}
+          </section>
+
+          <section className="rounded-2xl border border-sumi/10 bg-rice p-5">
+            <h2 className="font-display text-xl">Standing weekly orders</h2>
+            {standingOrders.length > 0 ? (
+              <ul className="mt-4 space-y-3">
+                {standingOrders.map((standing) => (
+                  <li key={standing.id} className="text-xs">
+                    <span className="block font-semibold">
+                      Every {WEEKDAY_NAMES[standing.weekday] ?? "week"}{" "}
+                      {standing.time} ·{" "}
+                      {collectionPointLabel(standing.collectionPointId) ||
+                        "point TBC"}
+                    </span>
+                    <span className="mt-0.5 block text-sumi/50">
+                      {standing.name} · {standing.itemCount} pieces a week
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-3 text-xs leading-5 text-sumi/45">
+                Customers can save a weekly box from their account. It will
+                show up here for prep planning.
               </p>
             )}
           </section>

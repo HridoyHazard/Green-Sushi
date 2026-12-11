@@ -612,6 +612,34 @@ async function main() {
       "account has a taste profile section",
       accountTasteHtml.includes("Taste profile"),
     );
+
+    // Repeat ordering: one-tap reorder plus a saved weekly standing order.
+    await User.updateOne(
+      { email: customerEmail },
+      {
+        $set: {
+          standingOrder: {
+            active: true,
+            weekday: 4,
+            time: "12:30",
+            collectionPointId: "manchester",
+            items: [{ menuItemId: menuItem._id.toString(), quantity: 2 }],
+          },
+        },
+      },
+    );
+    const accountRepeatHtml = await (
+      await fetch(`${baseUrl}/account`, { headers: { cookie: freshCookie } })
+    ).text();
+    check(
+      "account offers one-tap reorder of the usual",
+      accountRepeatHtml.includes("Reorder your usual"),
+    );
+    check(
+      "account summarises the standing weekly order",
+      accountRepeatHtml.includes("Thursday") &&
+        accountRepeatHtml.includes("Manchester collection"),
+    );
   } finally {
     await Order.deleteMany({
       clientRequestId: {

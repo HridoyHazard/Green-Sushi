@@ -206,6 +206,16 @@ export async function getCustomerProfile(
       glutenFreeOnly: Boolean(user.taste?.glutenFreeOnly),
       noRawFish: Boolean(user.taste?.noRawFish),
     },
+    standingOrder: {
+      active: Boolean(user.standingOrder?.active),
+      weekday: user.standingOrder?.weekday ?? 4,
+      time: user.standingOrder?.time ?? "12:30",
+      collectionPointId: user.standingOrder?.collectionPointId ?? "",
+      items: (user.standingOrder?.items ?? []).map((item) => ({
+        menuItemId: item.menuItemId,
+        quantity: item.quantity,
+      })),
+    },
   };
 }
 
@@ -231,6 +241,7 @@ export async function getCustomerOrders(
       total: order.total,
       createdAt: new Date(order.createdAt).toISOString(),
       items: (order.items ?? []).map((item) => ({
+        menuItemId: item.menuItemId,
         name: item.name,
         quantity: item.quantity,
       })),
@@ -333,6 +344,33 @@ export async function getInquiries(options: {
     limit,
     pages: Math.max(1, Math.ceil(total / limit)),
   };
+}
+
+export async function getStandingOrders() {
+  await connectDB();
+  const docs = await User.find({
+    role: "customer",
+    "standingOrder.active": true,
+  })
+    .select("name email standingOrder")
+    .sort({ "standingOrder.weekday": 1, "standingOrder.time": 1 })
+    .limit(50)
+    .lean();
+  return docs.map((doc) => {
+    const user = toPlain<UserDocument>(doc);
+    return {
+      id: user._id.toString(),
+      name: user.name,
+      email: user.email,
+      weekday: user.standingOrder?.weekday ?? 4,
+      time: user.standingOrder?.time ?? "12:30",
+      collectionPointId: user.standingOrder?.collectionPointId ?? "",
+      itemCount: (user.standingOrder?.items ?? []).reduce(
+        (sum, item) => sum + item.quantity,
+        0,
+      ),
+    };
+  });
 }
 
 export async function getDashboardData() {

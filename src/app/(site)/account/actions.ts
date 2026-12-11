@@ -1,6 +1,7 @@
 "use server";
 
 import bcrypt from "bcryptjs";
+import mongoose from "mongoose";
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -11,11 +12,13 @@ import {
   requireCustomerAction,
 } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
+import { Order } from "@/lib/models/order";
 import { User } from "@/lib/models/user";
 import {
   fieldErrors,
   passwordChangeSchema,
   profileSchema,
+  standingOrderScheduleSchema,
   tasteProfileSchema,
 } from "@/lib/validation";
 
@@ -91,6 +94,69 @@ export async function updateTasteAction(
   revalidatePath("/menu");
   revalidatePath("/");
   return { ok: true, message: "Taste profile saved." };
+}
+
+export async function saveStandingOrderAction(
+  _previous: AccountFormState,
+  formData: FormData,
+): Promise<AccountFormState> {
+  const session = await requireCustomerAction();
+
+  const parsed = standingOrderScheduleSchema.safeParse({
+    active: formData.get("active") === "on",
+    weekday: text(formData, "weekday", "4"),
+    time: text(formData, "time", "12:30"),
+    collectionPointId: text(formData, "collectionPointId"),
+    sourceOrderId: text(formData, "sourceOrderId"),
+  });
+
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: "Please check the highlighted fields.",
+      fieldErrors: fieldErrors(parsed.error),
+    };
+  }
+
+  if (!mongoose.isValidObjectId(parsed.data.sourceOrderId)) {
+    return { ok: false, error: "Pick a recent order to base it on first." };
+  }
+
+  await connectDB();
+  const source = await Order.findOne({
+    _id: parsed.data.sourceOrderId,
+    customerId: session.sub,
+  })
+    .select("items")
+    .lean();
+  if (!source || source.items.length === 0) {
+    return { ok: false, error: "That order could not be used as the standing box." };
+  }
+
+  await User.updateOne(
+    { _id: session.sub, role: "customer" },
+    {
+      $set: {
+        standingOrder: {
+          active: parsed.data.active,
+          weekday: parsed.data.weekday,
+          time: parsed.data.time,
+          collectionPointId: parsed.data.collectionPointId,
+          items: source.items.map((item) => ({
+            menuItemId: item.menuItemId,
+            quantity: item.quantity,
+          })),
+        },
+      },
+    },
+  );
+  revalidatePath("/account");
+  return {
+    ok: true,
+    message: parsed.data.active
+      ? "Standing order saved. Each week it arms checkout for one tap."
+      : "Standing order paused.",
+  };
 }
 
 export async function changePasswordAction(

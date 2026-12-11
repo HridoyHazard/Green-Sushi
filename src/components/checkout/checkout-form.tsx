@@ -36,8 +36,12 @@ const TIME_OPTIONS = [
 export function CheckoutForm({
   content,
   defaults,
+  initialPoint,
+  initialWhen,
 }: {
   content: SiteContentData;
+  initialPoint?: string;
+  initialWhen?: string;
   defaults?: Pick<
     CustomerProfile,
     "name" | "email" | "phone" | "address" | "postcode" | "taste"
@@ -65,10 +69,10 @@ export function CheckoutForm({
         phone: defaults?.phone ?? "",
       },
       fulfilment: "collection",
-      collectionPoint: "",
+      collectionPoint: initialPoint ?? "",
       address: defaults?.address ?? "",
       postcode: defaults?.postcode ?? "",
-      requestedFor: "As soon as possible",
+      requestedFor: initialWhen ?? "As soon as possible",
       notes: "",
       discountCode: "",
       allergenAck: false,
@@ -373,6 +377,9 @@ export function CheckoutForm({
                 Requested time
               </label>
               <Select id="checkout-time" {...register("requestedFor")}>
+                {initialWhen && !TIME_OPTIONS.includes(initialWhen) ? (
+                  <option value={initialWhen}>{initialWhen}</option>
+                ) : null}
                 {TIME_OPTIONS.map((option) => (
                   <option key={option} value={option}>
                     {option}

@@ -5,6 +5,11 @@ import { ArrowUpRight, LogOut, ShieldCheck } from "lucide-react";
 import { ProfileForm } from "@/components/account/profile-form";
 import { PasswordForm } from "@/components/account/password-form";
 import { TasteForm } from "@/components/account/taste-form";
+import {
+  ReorderActions,
+  type ResolvedLine,
+} from "@/components/account/reorder-actions";
+import { StandingOrderForm } from "@/components/account/standing-order-form";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { requireCustomerPage } from "@/lib/auth";
@@ -12,9 +17,14 @@ import {
   collectionPointLabel,
   FULFILMENT_LABELS,
   ORDER_STATUS_LABELS,
+  WEEKDAY_NAMES,
   type OrderStatus,
 } from "@/lib/constants";
-import { getCustomerOrders, getCustomerProfile } from "@/lib/data";
+import {
+  getCustomerOrders,
+  getCustomerProfile,
+  getMenuItems,
+} from "@/lib/data";
 import { formatDate, formatPrice } from "@/lib/utils";
 import { logoutCustomerAction } from "./actions";
 
@@ -41,6 +51,35 @@ export default async function AccountPage() {
 
   const orders = await getCustomerOrders(session);
   const firstName = profile.name.split(" ")[0] || "there";
+
+  const menuById = new Map(
+    (await getMenuItems()).map((item) => [item.id, item]),
+  );
+  const resolveLines = (
+    lines: { menuItemId: string; quantity: number }[],
+  ): ResolvedLine[] =>
+    lines.map((line) => {
+      const item = menuById.get(line.menuItemId);
+      return {
+        id: line.menuItemId,
+        name: item?.name ?? "A dish that left the menu",
+        slug: item?.slug ?? "",
+        image: item?.image ?? "",
+        price: item?.price ?? 0,
+        dietary: item?.dietary ?? [],
+        allergens: item?.allergens ?? [],
+        spiceLevel: item?.spiceLevel ?? 0,
+        quantity: line.quantity,
+        available: Boolean(item?.available),
+      };
+    });
+  const usualLines = orders[0] ? resolveLines(orders[0].items) : [];
+  const standingLines = resolveLines(profile.standingOrder.items);
+  const standing = profile.standingOrder;
+  const standingReady =
+    standing.active &&
+    standing.collectionPointId &&
+    standingLines.some((line) => line.available);
 
   return (
     <>
@@ -106,6 +145,38 @@ export default async function AccountPage() {
                 <TasteForm taste={profile.taste} />
               </div>
             </div>
+
+            <div className="rounded-[1.75rem] border border-sumi/10 bg-washi/40 p-6 sm:col-span-2 sm:p-8">
+              <h2 className="font-display text-2xl">Standing weekly order</h2>
+              <p className="mt-1 text-xs leading-5 text-sumi/50">
+                Same box, same slot, every week. One tap here loads it into
+                checkout for you to confirm — the kitchen can plan prep around
+                it.
+              </p>
+              {standing.active && standing.items.length > 0 ? (
+                <p className="mt-4 rounded-xl bg-sage/15 px-4 py-3 text-sm font-semibold text-forest">
+                  Every {WEEKDAY_NAMES[standing.weekday] ?? "week"}{" "}
+                  {standing.time}
+                  {collectionPointLabel(standing.collectionPointId)
+                    ? ` · ${collectionPointLabel(standing.collectionPointId)} collection`
+                    : ""}
+                </p>
+              ) : null}
+              {orders[0] ? (
+                <div className="mt-6">
+                  <StandingOrderForm
+                    standing={standing}
+                    lastOrderId={orders[0].id}
+                    lastOrderLabel={`order ${orders[0].orderNumber}`}
+                  />
+                </div>
+              ) : (
+                <p className="mt-4 text-sm leading-6 text-sumi/55">
+                  Place your first order and you can save it as a standing
+                  weekly box from here.
+                </p>
+              )}
+            </div>
           </div>
 
           <section aria-labelledby="orders-heading" className="mt-12">
@@ -127,6 +198,23 @@ export default async function AccountPage() {
                 <ArrowUpRight aria-hidden="true" />
               </Link>
             </div>
+
+            {orders.length > 0 ? (
+              <div className="mt-6">
+                <ReorderActions
+                  usual={usualLines}
+                  standing={
+                    standingReady
+                      ? {
+                          pointId: standing.collectionPointId,
+                          whenText: `${WEEKDAY_NAMES[standing.weekday] ?? "Weekly"} ${standing.time}`,
+                          lines: standingLines,
+                        }
+                      : null
+                  }
+                />
+              </div>
+            ) : null}
 
             {orders.length === 0 ? (
               <div className="mt-6 rounded-[1.75rem] border border-dashed border-sumi/20 bg-washi/30 px-6 py-12 text-center">

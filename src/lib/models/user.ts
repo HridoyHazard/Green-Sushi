@@ -1,5 +1,5 @@
 import { model, models, Schema, type Model } from "mongoose";
-import type { TasteProfile } from "@/lib/types";
+import type { StandingOrder, TasteProfile } from "@/lib/types";
 
 export interface UserDocument {
   name: string;
@@ -9,6 +9,7 @@ export interface UserDocument {
   address: string;
   postcode: string;
   taste: TasteProfile;
+  standingOrder: StandingOrder;
   role: "admin" | "customer";
   tokenVersion: number;
   createdAt: Date;
@@ -25,6 +26,25 @@ const tasteSchema = new Schema<TasteProfile>(
     veganOnly: { type: Boolean, default: false },
     glutenFreeOnly: { type: Boolean, default: false },
     noRawFish: { type: Boolean, default: false },
+  },
+  { _id: false },
+);
+
+const standingItemSchema = new Schema(
+  {
+    menuItemId: { type: String, required: true },
+    quantity: { type: Number, required: true, min: 1, max: 20 },
+  },
+  { _id: false },
+);
+
+const standingOrderSchema = new Schema<StandingOrder>(
+  {
+    active: { type: Boolean, default: false },
+    weekday: { type: Number, default: 4, min: 0, max: 6 },
+    time: { type: String, default: "12:30", trim: true, maxlength: 5 },
+    collectionPointId: { type: String, default: "", trim: true, maxlength: 40 },
+    items: { type: [standingItemSchema], default: [] },
   },
   { _id: false },
 );
@@ -51,6 +71,16 @@ const userSchema = new Schema<UserDocument>(
         veganOnly: false,
         glutenFreeOnly: false,
         noRawFish: false,
+      }),
+    },
+    standingOrder: {
+      type: standingOrderSchema,
+      default: () => ({
+        active: false,
+        weekday: 4,
+        time: "12:30",
+        collectionPointId: "",
+        items: [],
       }),
     },
     role: { type: String, enum: ["admin", "customer"], default: "customer" },
