@@ -67,7 +67,7 @@ export function MenuForm({ item }: { item?: MenuItemData }) {
               id="menu-name"
               name="name"
               defaultValue={item?.name}
-              placeholder="The Ipswich Roll"
+              placeholder="The House Roll"
               aria-invalid={Boolean(errors.name)}
             />
             <FieldError message={errors.name?.[0]} />
@@ -80,7 +80,7 @@ export function MenuForm({ item }: { item?: MenuItemData }) {
               id="menu-slug"
               name="slug"
               defaultValue={item?.slug}
-              placeholder="ipswich-roll"
+              placeholder="house-roll"
               aria-invalid={Boolean(errors.slug)}
             />
             <p className="mt-1 text-[10px] text-sumi/40">

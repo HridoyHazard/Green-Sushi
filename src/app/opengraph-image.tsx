@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const alt =
-  "Green Sushi — sustainable sushi made to order in Ipswich";
+  "Green Sushi — sustainable sushi made to order, collection points across the UK";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -77,7 +77,7 @@ export default function OpengraphImage() {
                   marginTop: "4px",
                 }}
               >
-                IPSWICH · SUFFOLK
+                ACROSS THE UK
               </span>
             </div>
           </div>

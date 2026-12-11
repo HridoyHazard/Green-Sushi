@@ -9,7 +9,7 @@ import { FAQS } from "@/lib/content";
 export const metadata: Metadata = {
   title: "FAQ",
   description:
-    "Answers about Green Sushi delivery, collection, allergens, student discount, payment and packaging in Ipswich.",
+    "Answers about Green Sushi delivery, collection, allergens, student discount, payment and packaging.",
   alternates: { canonical: "/faq" },
 };
 

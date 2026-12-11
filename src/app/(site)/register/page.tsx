@@ -33,7 +33,7 @@ export default async function RegisterPage({
           <em className="text-moss">closer.</em>
         </>
       }
-      subtitle="Create an account to keep your contact and delivery details on file. Guest checkout stays open either way."
+      subtitle="Create an account to order and keep your contact and delivery details on file for faster checkout."
       image="/images/prep.jpg"
       quote="Fresh rice, sharp knives, and your usual order already remembered."
     >

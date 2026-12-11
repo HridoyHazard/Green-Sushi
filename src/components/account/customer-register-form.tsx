@@ -183,7 +183,7 @@ export function CustomerRegisterForm({ next }: { next: string }) {
         <Link href="/privacy" className="font-semibold text-forest underline">
           privacy notice
         </Link>
-        . You can still check out as a guest.
+        . You&apos;ll need your account to place an order.
       </p>
     </form>
   );

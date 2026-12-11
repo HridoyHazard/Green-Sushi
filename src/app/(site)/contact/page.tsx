@@ -17,7 +17,7 @@ import { getSiteContent } from "@/lib/data";
 export const metadata: Metadata = {
   title: "Contact",
   description:
-    "Contact Green Sushi in Ipswich about orders, allergens, delivery or catering.",
+    "Contact Green Sushi about orders, allergens, delivery or catering.",
   alternates: { canonical: "/contact" },
 };
 
@@ -146,7 +146,7 @@ export default async function ContactPage() {
               Ready to order instead?
             </h2>
             <p className="mt-1 text-sm text-sumi/60">
-              Collection or delivery across IP1–IP5.
+              Collection points across the UK, or local delivery.
             </p>
           </div>
           <Link

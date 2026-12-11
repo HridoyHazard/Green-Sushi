@@ -48,6 +48,10 @@ async function main() {
 
   const clientRequestId = randomUUID();
   const guestRequestId = randomUUID();
+  const staleRequestId = randomUUID();
+  const missingPointRequestId = randomUUID();
+  const invalidPointRequestId = randomUUID();
+  const deliveryRequestId = randomUUID();
   const smokeEmail = `smoke-${Date.now()}@example.com`;
   const customerEmail = `customer-${Date.now()}@example.com`;
   const customerPassword = "SmokeTest2026!";
@@ -74,6 +78,11 @@ async function main() {
       const response = await fetch(`${baseUrl}${path}`);
       check(`${path} responds 200`, response.status === 200, `got ${response.status}`);
     }
+    const homeHtml = await (await fetch(`${baseUrl}/`)).text();
+    check(
+      "homepage carries no single-location branding",
+      !homeHtml.includes("Ipswich") && !homeHtml.includes("IP1–5"),
+    );
 
     console.log("\nAdmin protection");
     const adminUnauthed = await fetch(`${baseUrl}/admin`, { redirect: "manual" });
@@ -246,6 +255,7 @@ async function main() {
         phone: "07700 900123",
       },
       fulfilment: "collection",
+      collectionPoint: "leeds",
       address: "",
       postcode: "",
       requestedFor: "As soon as possible",
@@ -276,7 +286,7 @@ async function main() {
 
     const duplicate = await fetch(`${baseUrl}/api/orders`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", cookie: loginCookie },
       body: JSON.stringify(orderBody),
     });
     const duplicated = (await duplicate.json()) as { token?: string; duplicate?: boolean };
@@ -290,6 +300,18 @@ async function main() {
         "confirmation shows the order number",
         Boolean(created.orderNumber) && html.includes(created.orderNumber as string),
       );
+      check(
+        "confirmation shows the impact receipt",
+        html.includes("Your impact") && html.includes("plastic-free"),
+      );
+      check(
+        "confirmation shows the chosen collection point",
+        html.includes("Leeds collection point"),
+      );
+      check(
+        "confirmation explains how to return packaging",
+        html.includes("Bring the box back"),
+      );
 
       const accountWithOrder = await fetch(`${baseUrl}/account`, {
         headers: { cookie: loginCookie },
@@ -300,10 +322,14 @@ async function main() {
         Boolean(created.orderNumber) &&
           accountWithOrderHtml.includes(created.orderNumber as string),
       );
+      check(
+        "account shows the chosen collection point",
+        accountWithOrderHtml.includes("Leeds"),
+      );
     }
 
-    // Guest orders must not attach to an account by email alone: emails are
-    // not verified, so that would expose another person's order history.
+    // Ordering requires sign-in: without a session the API rejects the
+    // order and nothing is persisted, whatever the request body claims.
     const guestOrder = await fetch(`${baseUrl}/api/orders`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -313,16 +339,9 @@ async function main() {
         clientRequestId: guestRequestId,
       }),
     });
-    const guestCreated = (await guestOrder.json()) as { orderNumber?: string };
-    const accountAfterGuest = await fetch(`${baseUrl}/account`, {
-      headers: { cookie: loginCookie },
-    });
-    const accountAfterGuestHtml = await accountAfterGuest.text();
     check(
-      "guest orders do not attach to an account by email",
-      guestOrder.status === 201 &&
-        Boolean(guestCreated.orderNumber) &&
-        !accountAfterGuestHtml.includes(guestCreated.orderNumber as string),
+      "guest cannot place an order",
+      guestOrder.status === 401,
       `got ${guestOrder.status}`,
     );
 
@@ -355,6 +374,17 @@ async function main() {
       `got ${staleAccount.status}`,
     );
 
+    const staleOrder = await fetch(`${baseUrl}/api/orders`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", cookie: loginCookie },
+      body: JSON.stringify({ ...orderBody, clientRequestId: staleRequestId }),
+    });
+    check(
+      "stale session cannot place an order",
+      staleOrder.status === 401,
+      `got ${staleOrder.status}`,
+    );
+
     const missingOrder = await fetch(`${baseUrl}/order/${randomUUID()}`);
     check(
       "unknown order token returns 404",
@@ -362,9 +392,77 @@ async function main() {
       `got ${missingOrder.status}`,
     );
 
-    const badOrder = await fetch(`${baseUrl}/api/orders`, {
+    // The login above is stale now; sign in again for a current session.
+    const relogin = await fetch(`${baseUrl}/api/auth/customer/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: customerEmail,
+        password: customerPassword,
+      }),
+    });
+    check(
+      "customer can sign in again after stale session",
+      relogin.status === 200,
+      `got ${relogin.status}`,
+    );
+    const freshCookie = sessionCookie(relogin);
+
+    // Collection orders must name a known UK collection point.
+    const missingPoint = await fetch(`${baseUrl}/api/orders`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", cookie: freshCookie },
+      body: JSON.stringify({
+        ...orderBody,
+        collectionPoint: "",
+        clientRequestId: missingPointRequestId,
+      }),
+    });
+    check(
+      "collection order without a point is rejected",
+      missingPoint.status === 422,
+      `got ${missingPoint.status}`,
+    );
+
+    const invalidPoint = await fetch(`${baseUrl}/api/orders`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", cookie: freshCookie },
+      body: JSON.stringify({
+        ...orderBody,
+        collectionPoint: "atlantis",
+        clientRequestId: invalidPointRequestId,
+      }),
+    });
+    check(
+      "collection order with an unknown point is rejected",
+      invalidPoint.status === 422,
+      `got ${invalidPoint.status}`,
+    );
+
+    // Delivery accepts any UK postcode, not just one city's.
+    const ukDelivery = await fetch(`${baseUrl}/api/orders`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", cookie: freshCookie },
+      body: JSON.stringify({
+        ...orderBody,
+        fulfilment: "delivery",
+        collectionPoint: "",
+        address: "1 Smoke Street, Leeds",
+        postcode: "LS1 4DY",
+        discountCode: "",
+        clientRequestId: deliveryRequestId,
+        items: [{ id: menuItem._id.toString(), quantity: 4 }],
+      }),
+    });
+    check(
+      "delivery accepts a non-Ipswich UK postcode",
+      ukDelivery.status === 201,
+      `got ${ukDelivery.status}`,
+    );
+
+    const badOrder = await fetch(`${baseUrl}/api/orders`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", cookie: freshCookie },
       body: JSON.stringify({ ...orderBody, items: [], clientRequestId: randomUUID() }),
     });
     check("empty basket is rejected", badOrder.status === 422, `got ${badOrder.status}`);
@@ -389,7 +487,7 @@ async function main() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         name: "Smoke Test",
-        location: "Ipswich",
+        location: "London",
         email: smokeEmail,
         rating: 5,
         quote: "Automated smoke test review for the kitchen. Safe to delete.",
@@ -404,6 +502,14 @@ async function main() {
     const storedOrder = await Order.findOne({ clientRequestId }).lean();
     check("order is persisted", Boolean(storedOrder));
     check(
+      "guest order was not persisted",
+      !(await Order.findOne({ clientRequestId: guestRequestId }).lean()),
+    );
+    check(
+      "stale-session order was not persisted",
+      !(await Order.findOne({ clientRequestId: staleRequestId }).lean()),
+    );
+    check(
       "order is repriced from the database",
       storedOrder?.subtotal === (menuItem.price as number) * 2,
       `stored ${storedOrder?.subtotal}, expected ${menuItem.price * 2}`,
@@ -415,9 +521,70 @@ async function main() {
         storedOrder?.customerId === customerDoc?._id.toString(),
       `stored ${storedOrder?.customerId || "none"}`,
     );
+    check(
+      "order stores the chosen collection point",
+      (storedOrder as { collectionPoint?: string } | null)?.collectionPoint ===
+        "leeds",
+      `stored ${(storedOrder as { collectionPoint?: string } | null)?.collectionPoint || "none"}`,
+    );
+    const storedDelivery = await Order.findOne({
+      clientRequestId: deliveryRequestId,
+    }).lean();
+    check(
+      "UK delivery postcode is persisted",
+      storedDelivery?.postcode === "LS1 4DY",
+      `stored ${storedDelivery?.postcode || "none"}`,
+    );
+    check(
+      "rejected collection orders were not persisted",
+      !(await Order.findOne({ clientRequestId: missingPointRequestId }).lean()) &&
+        !(await Order.findOne({ clientRequestId: invalidPointRequestId }).lean()),
+    );
+
+    // Packaging return loop: the kitchen logs the return, the receipt and
+    // the live sustainability counters pick it up.
+    await Order.updateOne(
+      { clientRequestId },
+      { $set: { packagingReturnedAt: new Date() } },
+    );
+    const returnedOrder = await Order.findOne({ clientRequestId }).lean();
+    check(
+      "packaging return is persisted",
+      Boolean(returnedOrder?.packagingReturnedAt),
+    );
+    if (created.token) {
+      const returnedConfirmation = await fetch(
+        `${baseUrl}/order/${created.token}`,
+      );
+      const returnedHtml = await returnedConfirmation.text();
+      check(
+        "confirmation shows packaging returned",
+        returnedHtml.includes("Packaging returned"),
+      );
+    }
+    const sustainabilityResponse = await fetch(`${baseUrl}/sustainability`);
+    const sustainabilityHtml = await sustainabilityResponse.text();
+    check(
+      "sustainability shows live order counters",
+      sustainabilityHtml.includes("Live from your orders") &&
+        sustainabilityHtml.includes("Packaging returned so far"),
+    );
+    check(
+      "sustainability drops the hard-coded postcode tile",
+      !sustainabilityHtml.includes("IP1–5"),
+    );
   } finally {
     await Order.deleteMany({
-      clientRequestId: { $in: [clientRequestId, guestRequestId] },
+      clientRequestId: {
+        $in: [
+          clientRequestId,
+          guestRequestId,
+          staleRequestId,
+          missingPointRequestId,
+          invalidPointRequestId,
+          deliveryRequestId,
+        ],
+      },
     });
     await Inquiry.deleteMany({ email: smokeEmail });
     await Testimonial.deleteMany({ email: smokeEmail });

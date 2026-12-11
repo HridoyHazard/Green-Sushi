@@ -18,7 +18,7 @@ import { formatPrice } from "@/lib/utils";
 export const metadata: Metadata = {
   title: "Offers",
   description:
-    "Student discount, free Ipswich delivery and group platter offers at Green Sushi.",
+    "Student discount, free local delivery and group platter offers at Green Sushi.",
   alternates: { canonical: "/offers" },
 };
 
@@ -84,12 +84,12 @@ export default async function OffersPage() {
                 <Bike className="size-6 text-moss" aria-hidden="true" />
                 <h2 className="mt-4 font-display text-2xl">Free delivery</h2>
                 <p className="mt-2 text-sm leading-6 text-sumi/60">
-                  Ipswich delivery is free on food orders over{" "}
+                  Local delivery is free on food orders over{" "}
                   {formatPrice(content.freeDeliveryThreshold)}. Below that it is{" "}
                   {formatPrice(content.deliveryFee)}.
                 </p>
                 <p className="mt-3 text-[10px] font-bold uppercase tracking-[0.14em] text-sumi/35">
-                  IP1–IP5 · minimum {formatPrice(content.minimumOrder)}
+                  UK-wide · minimum {formatPrice(content.minimumOrder)}
                 </p>
               </article>
             </Reveal>

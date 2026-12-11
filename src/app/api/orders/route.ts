@@ -1,6 +1,6 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import mongoose from "mongoose";
-import { getCustomerSession } from "@/lib/auth";
+import { getCurrentCustomerSession } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import { getRequestIp, isSameOrigin, jsonResponse } from "@/lib/api";
 import { getSiteContent } from "@/lib/data";
@@ -33,6 +33,13 @@ export async function POST(request: Request) {
     );
   }
 
+  // Ordering is account-only: a current customer session is required, so a
+  // signed-out or stale (password-changed) cookie can never create an order.
+  const session = await getCurrentCustomerSession();
+  if (!session) {
+    return jsonResponse({ error: "Please sign in to place an order." }, 401);
+  }
+
   let payload: unknown;
   try {
     payload = await request.json();
@@ -55,10 +62,7 @@ export async function POST(request: Request) {
 
   try {
     await connectDB();
-    const [content, customerSession] = await Promise.all([
-      getSiteContent(),
-      getCustomerSession(),
-    ]);
+    const content = await getSiteContent();
 
     const existing = await Order.findOne({
       clientRequestId: data.clientRequestId,
@@ -151,9 +155,11 @@ export async function POST(request: Request) {
     const baseOrder = {
       publicToken: randomUUID(),
       clientRequestId: data.clientRequestId,
-      customerId: customerSession?.sub ?? "",
+      customerId: session.sub,
       customer: data.customer,
       fulfilment: data.fulfilment,
+      collectionPoint:
+        data.fulfilment === "collection" ? data.collectionPoint : "",
       address: data.fulfilment === "delivery" ? data.address : "",
       postcode: data.fulfilment === "delivery" ? data.postcode.toUpperCase() : "",
       requestedFor: data.requestedFor || "As soon as possible",

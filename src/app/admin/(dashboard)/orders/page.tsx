@@ -14,13 +14,17 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import {
+  collectionPointLabel,
   ORDER_STATUSES,
   ORDER_STATUS_LABELS,
   type OrderStatus,
 } from "@/lib/constants";
 import { getOrders, getOrderStatusCounts } from "@/lib/data";
 import { formatDate, formatPrice } from "@/lib/utils";
-import { updateOrderStatusAction } from "@/app/admin/actions";
+import {
+  setPackagingReturnedAction,
+  updateOrderStatusAction,
+} from "@/app/admin/actions";
 
 export const metadata: Metadata = {
   title: "Orders",
@@ -242,6 +246,29 @@ export default async function AdminOrdersPage({
                       <p className="mt-1">
                         {order.address}, {order.postcode}
                       </p>
+                    ) : (
+                      <p className="mt-1">
+                        Collection point:{" "}
+                        {collectionPointLabel(order.collectionPoint) ||
+                          "to be confirmed"}
+                      </p>
+                    )}
+                    {order.packagingReturnedAt ? (
+                      <p className="mt-1 font-semibold text-moss">
+                        Packaging returned {formatDate(order.packagingReturnedAt)}
+                      </p>
+                    ) : order.status !== "cancelled" ? (
+                      <form action={setPackagingReturnedAction} className="mt-2">
+                        <input type="hidden" name="id" value={order.id} />
+                        <Button
+                          type="submit"
+                          size="sm"
+                          variant="outline"
+                          className="h-7 px-2.5 text-[11px]"
+                        >
+                          Mark packaging returned
+                        </Button>
+                      </form>
                     ) : null}
                     {order.notes ? (
                       <p className="mt-1 border-t border-sumi/10 pt-1">

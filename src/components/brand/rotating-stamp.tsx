@@ -2,7 +2,7 @@ import { Leaf } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function RotatingStamp({
-  text = "PLASTIC-FREE · MADE TO ORDER · IPSWICH · ",
+  text = "PLASTIC-FREE · MADE TO ORDER · ACROSS THE UK · ",
   className,
 }: {
   text?: string;

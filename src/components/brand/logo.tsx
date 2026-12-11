@@ -61,7 +61,7 @@ export function Logo({
               inverted ? "text-rice/55" : "text-sumi/45",
             )}
           >
-            Ipswich · Suffolk
+            Across the UK
           </span>
         </span>
       ) : (

@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = {
   title: "Gallery",
   description:
-    "A look at the sushi, the kitchen and the packaging at Green Sushi in Ipswich.",
+    "A look at the sushi, the kitchen and the packaging at Green Sushi.",
   alternates: { canonical: "/gallery" },
 };
 
@@ -73,7 +73,7 @@ export default function GalleryPage() {
             <div>
               <h2 className="font-display text-2xl">Taste it in person.</h2>
               <p className="mt-1 text-sm text-sumi/55">
-                Collection from Ipswich, or delivery across IP1–IP5.
+                Collection points across the UK, or local delivery.
               </p>
             </div>
             <Link href="/menu" className={buttonVariants()}>

@@ -1,0 +1,64 @@
+import { loadEnvFile } from "node:process";
+import { DEFAULT_CONTENT } from "../src/lib/defaults";
+
+try {
+  loadEnvFile(".env.local");
+} catch {
+  // Environment may be supplied by the host instead.
+}
+
+// One-off: bring pre-existing documents in line with the UK-wide rebrand.
+// The seed script uses $setOnInsert, so it never updates these rows.
+async function rebrand() {
+  const { connectDB } = await import("../src/lib/db");
+  const { MenuItem } = await import("../src/lib/models/menu-item");
+  const { Testimonial } = await import("../src/lib/models/testimonial");
+  const { SiteContent } = await import("../src/lib/models/site-content");
+
+  await connectDB();
+
+  await SiteContent.updateOne(
+    { key: "main" },
+    { $set: { ...DEFAULT_CONTENT } },
+    { upsert: true },
+  );
+
+  await MenuItem.updateOne(
+    { slug: "ipswich-roll" },
+    {
+      $set: {
+        name: "The House Roll",
+        slug: "house-roll",
+        jpName: "ハウスロール",
+      },
+    },
+  );
+
+  await Testimonial.updateOne(
+    { quote: /Garden Maki was the surprise/ },
+    { $set: { location: "London" } },
+  );
+  await Testimonial.updateOne(
+    { location: "University of Suffolk" },
+    { $set: { location: "University student" } },
+  );
+  await Testimonial.updateOne(
+    { quote: /Loved the Ipswich Roll/ },
+    {
+      $set: {
+        location: "Manchester",
+        quote:
+          "Loved the House Roll. I would take a little more heat in the spicy tuna, but the rice and fish were spot on.",
+      },
+    },
+  );
+
+  console.log("Rebrand applied to site content, menu and pilot reviews.");
+  const { default: mongoose } = await import("mongoose");
+  await mongoose.disconnect();
+}
+
+rebrand().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

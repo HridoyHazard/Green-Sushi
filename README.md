@@ -1,6 +1,6 @@
 # Green Sushi
 
-A production-ready website and ordering system for a sustainable sushi takeaway in Ipswich. The public site is editorial and photo-led; the back office gives the kitchen one place to manage orders, menu stock, reviews, enquiries and site content.
+A production-ready website and ordering system for a sustainable sushi takeaway with collection points across the UK. The public site is editorial and photo-led; the back office gives the kitchen one place to manage orders, menu stock, reviews, enquiries and site content.
 
 ## Stack
 
@@ -16,15 +16,16 @@ A production-ready website and ordering system for a sustainable sushi takeaway 
 
 - Full menu with search, category filters, dietary filters and allergen exclusion
 - Basket persisted in `localStorage`, quantity controls and slide-over drawer
-- Checkout with collection/delivery, Ipswich postcode validation, minimum order, delivery fees, free-delivery threshold and a validated student code
+- Checkout with collection from UK points (London, Birmingham, Manchester, Leeds, Bristol, Glasgow) or local delivery, UK postcode validation, minimum order, delivery fees, free-delivery threshold and a validated student code
 - Orders are **repriced server-side** from MongoDB; client prices are never trusted
 - Idempotent order creation (`clientRequestId`), duplicate-order protection and per-IP rate limits
 - Order confirmation page at `/order/[token]` (unlisted, noindex)
 - Customer accounts: register, sign in, edit profile, change password and see order history at `/account`
-- Signed-in checkout prefills saved contact/address details; guest checkout still works
+- Checkout requires sign-in and prefills saved contact/address details
 - Contact form and moderated review submissions stored in MongoDB
 - Admin sign-in, dashboard metrics, order status management, menu CRUD, review moderation, enquiry handling and site content editing
 - Allergen matrix generated from the live menu, FAQ, privacy, terms, sitemap, robots and Open Graph image
+- Live sustainability counters computed from orders, a per-order impact receipt, and packaging-return logging in admin
 - Security headers, `noindex` on private routes, skip link, reduced-motion support, keyboard-friendly dialogs and form error announcements
 
 ## Getting started

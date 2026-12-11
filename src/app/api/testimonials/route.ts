@@ -55,7 +55,7 @@ export async function POST(request: Request) {
     if (!recentDuplicate) {
       await Testimonial.create({
         name: data.name,
-        location: data.location || "Ipswich",
+        location: data.location,
         email: data.email,
         rating: data.rating,
         quote: data.quote,

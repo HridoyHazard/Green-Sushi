@@ -16,7 +16,7 @@ export interface TestimonialDocument {
 const testimonialSchema = new Schema<TestimonialDocument>(
   {
     name: { type: String, required: true, trim: true, maxlength: 60 },
-    location: { type: String, default: "Ipswich", trim: true, maxlength: 60 },
+    location: { type: String, default: "", trim: true, maxlength: 60 },
     email: {
       type: String,
       default: "",

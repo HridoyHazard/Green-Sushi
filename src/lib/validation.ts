@@ -1,5 +1,6 @@
 import { z } from "zod";
 import {
+  COLLECTION_POINT_VALUES,
   DIETARY_VALUES,
   INQUIRY_STATUSES,
   INQUIRY_SUBJECTS,
@@ -9,7 +10,7 @@ import {
 
 const poundToPence = (value: number) => Math.round(value * 100);
 const phoneRegex = /^[0-9+()\s-]{7,25}$/;
-const postcodeRegex = /^IP\d{1,2}\s?\d[A-Z]{2}$/i;
+const postcodeRegex = /^[A-Za-z]{1,2}\d[A-Za-z\d]?\s*\d[A-Za-z]{2}$/;
 const imagePathRegex = /^\/images\/[a-z0-9-]+\.(jpg|jpeg|png|webp)$/i;
 
 export const loginSchema = z.object({
@@ -72,7 +73,7 @@ export const profileSchema = z.object({
     .max(12)
     .refine(
       (value) => value === "" || postcodeRegex.test(value),
-      "Enter an Ipswich postcode (IP1–IP5)",
+      "Enter a valid UK postcode",
     ),
 });
 
@@ -137,6 +138,7 @@ const checkoutFields = {
     phone: z.string().trim().regex(phoneRegex, "Enter a valid phone number"),
   }),
   fulfilment: z.enum(["delivery", "collection"]),
+  collectionPoint: z.string().trim().max(40).optional().default(""),
   address: z.string().trim().max(240).optional().default(""),
   postcode: z.string().trim().max(12).optional().default(""),
   requestedFor: z
@@ -154,6 +156,7 @@ const checkoutFields = {
 
 type CheckoutAddressData = {
   fulfilment: "delivery" | "collection";
+  collectionPoint: string;
   address: string;
   postcode: string;
 };
@@ -162,6 +165,20 @@ function checkoutAddressIssues(
   data: CheckoutAddressData,
   ctx: z.RefinementCtx,
 ) {
+  if (data.fulfilment === "collection") {
+    if (
+      !COLLECTION_POINT_VALUES.includes(
+        data.collectionPoint as (typeof COLLECTION_POINT_VALUES)[number],
+      )
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Choose a collection point",
+        path: ["collectionPoint"],
+      });
+    }
+    return;
+  }
   if (data.fulfilment === "delivery") {
     if (data.address.length < 8) {
       ctx.addIssue({
@@ -173,7 +190,7 @@ function checkoutAddressIssues(
     if (!postcodeRegex.test(data.postcode)) {
       ctx.addIssue({
         code: "custom",
-        message: "Enter an Ipswich postcode (IP1–IP5)",
+        message: "Enter a valid UK postcode",
         path: ["postcode"],
       });
     }
@@ -222,7 +239,7 @@ export const inquirySchema = z.object({
 
 export const testimonialSchema = z.object({
   name: z.string().trim().min(2, "Enter your name").max(60),
-  location: z.string().trim().max(60).optional().default("Ipswich"),
+  location: z.string().trim().max(60).optional().default(""),
   email: z
     .union([z.literal(""), z.string().trim().email("Enter a valid email address")])
     .optional()

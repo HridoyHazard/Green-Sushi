@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import {
   CheckCircle2,
   Clock,
+  Leaf,
   Mail,
   MapPin,
   Phone,
@@ -14,7 +15,10 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { getOrderByToken, getSiteContent } from "@/lib/data";
 import { formatDate, formatPrice } from "@/lib/utils";
-import { ORDER_STATUS_LABELS } from "@/lib/constants";
+import {
+  collectionPointLabel,
+  ORDER_STATUS_LABELS,
+} from "@/lib/constants";
 
 export const revalidate = 0;
 
@@ -59,6 +63,8 @@ export default async function OrderConfirmationPage({
         : order.status === "pending"
           ? "yuzu"
           : "default";
+
+  const pieces = order.items.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
     <section className="bg-rice py-12 sm:py-20">
@@ -160,13 +166,17 @@ export default async function OrderConfirmationPage({
                 <p className="mt-2 text-sm font-semibold">
                   {order.fulfilment === "delivery"
                     ? order.address
-                    : content.address}
+                    : collectionPointLabel(order.collectionPoint)
+                      ? `${collectionPointLabel(order.collectionPoint)} collection point`
+                      : "Collection point to be confirmed"}
                 </p>
                 {order.fulfilment === "delivery" ? (
                   <p className="text-sm text-sumi/60">{order.postcode}</p>
                 ) : (
                   <p className="mt-1 text-[11px] leading-5 text-sumi/50">
-                    The exact door is confirmed by email. Bring your order number.
+                    {collectionPointLabel(order.collectionPoint)
+                      ? "Bring your order number when you collect."
+                      : "The exact door is confirmed by email. Bring your order number."}
                   </p>
                 )}
                 <p className="mt-3 flex items-center gap-1.5 text-[11px] font-semibold text-moss">
@@ -214,6 +224,48 @@ export default async function OrderConfirmationPage({
               </div>
             </div>
           </div>
+
+          {order.status !== "cancelled" ? (
+            <div className="border-t border-sumi/10 px-6 py-8 sm:px-10">
+              <h2 className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-sumi/45">
+                <Leaf className="size-3.5 text-moss" aria-hidden="true" />
+                Your impact
+              </h2>
+              <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-3">
+                <div>
+                  <dt className="font-semibold">In this box</dt>
+                  <dd className="mt-1 text-sumi/60">
+                    {pieces} piece{pieces === 1 ? "" : "s"}, packed
+                    plastic-free in paper, card or compostable materials.
+                  </dd>
+                </div>
+                <div>
+                  <dt className="font-semibold">Journey</dt>
+                  <dd className="mt-1 text-sumi/60">
+                    {order.fulfilment === "collection"
+                      ? "Collected in person — no delivery trip."
+                      : "Grouped with nearby orders where possible."}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="font-semibold">Return the box</dt>
+                  <dd className="mt-1 text-sumi/60">
+                    {order.packagingReturnedAt
+                      ? `Packaging returned ${formatDate(order.packagingReturnedAt)} — thank you.`
+                      : `Bring the box back and quote ${order.orderNumber}; we'll log the return.`}
+                  </dd>
+                </div>
+              </dl>
+              <p className="mt-4 text-[11px] leading-5 text-sumi/50">
+                These are this order&apos;s facts, not estimates. See the
+                running totals on our{" "}
+                <Link href="/sustainability" className="font-semibold text-forest link-underline">
+                  sustainability page
+                </Link>
+                .
+              </p>
+            </div>
+          ) : null}
         </div>
       </div>
     </section>

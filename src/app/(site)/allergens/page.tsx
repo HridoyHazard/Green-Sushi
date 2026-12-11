@@ -11,7 +11,7 @@ import { getMenuItems } from "@/lib/data";
 export const metadata: Metadata = {
   title: "Allergens",
   description:
-    "Full allergen and dietary guide for every dish on the Green Sushi menu in Ipswich.",
+    "Full allergen and dietary guide for every dish on the Green Sushi menu.",
   alternates: { canonical: "/allergens" },
 };
 

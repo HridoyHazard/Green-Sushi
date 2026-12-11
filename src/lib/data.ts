@@ -19,6 +19,7 @@ import type {
   TestimonialData,
 } from "./types";
 import { escapeRegex } from "./utils";
+import { summarizeSustainability } from "./sustainability";
 
 type WithId<T> = T & { _id: { toString(): string } };
 
@@ -48,7 +49,7 @@ function mapTestimonial(doc: WithId<TestimonialDocument>): TestimonialData {
   return {
     id: doc._id.toString(),
     name: doc.name,
-    location: doc.location || "Ipswich",
+    location: doc.location || "",
     rating: doc.rating,
     quote: doc.quote,
     approved: Boolean(doc.approved),
@@ -69,6 +70,7 @@ function mapOrder(doc: WithId<OrderDocument>): OrderData {
       phone: doc.customer.phone,
     },
     fulfilment: doc.fulfilment,
+    collectionPoint: doc.collectionPoint ?? "",
     address: doc.address ?? "",
     postcode: doc.postcode ?? "",
     requestedFor: doc.requestedFor || "As soon as possible",
@@ -84,6 +86,9 @@ function mapOrder(doc: WithId<OrderDocument>): OrderData {
     total: doc.total,
     status: doc.status,
     notes: doc.notes ?? "",
+    packagingReturnedAt: doc.packagingReturnedAt
+      ? new Date(doc.packagingReturnedAt).toISOString()
+      : null,
     createdAt: new Date(doc.createdAt).toISOString(),
     updatedAt: new Date(doc.updatedAt).toISOString(),
   };
@@ -215,6 +220,7 @@ export async function getCustomerOrders(
       publicToken: order.publicToken,
       status: order.status,
       fulfilment: order.fulfilment,
+      collectionPoint: order.collectionPoint ?? "",
       total: order.total,
       createdAt: new Date(order.createdAt).toISOString(),
       items: (order.items ?? []).map((item) => ({
@@ -393,4 +399,21 @@ export async function getOrderStatusCounts() {
     acc[row._id] = row.count;
     return acc;
   }, {});
+}
+
+// shortcut: loads only the fields the counters need; switch to an aggregation
+// if order volume ever makes this heavy.
+export async function getSustainabilityStats() {
+  try {
+    await connectDB();
+    const docs = await Order.find(
+      {},
+      { status: 1, fulfilment: 1, packagingReturnedAt: 1 },
+    ).lean();
+    return summarizeSustainability(docs);
+  } catch (error) {
+    // Keep the public page rendering; counters simply read as zero this time.
+    console.error("Could not load sustainability stats:", error);
+    return summarizeSustainability([]);
+  }
 }

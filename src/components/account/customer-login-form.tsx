@@ -108,8 +108,8 @@ export function CustomerLoginForm({ next }: { next: string }) {
       </Button>
 
       <p className="text-center text-[11px] leading-5 text-sumi/45">
-        Guest checkout is always available. Signing in just keeps your details
-        and orders together. Attempts are rate limited.
+        You need an account to order — signing in keeps your details and
+        orders together. Attempts are rate limited.
       </p>
     </form>
   );

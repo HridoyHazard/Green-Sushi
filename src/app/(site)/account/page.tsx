@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { requireCustomerPage } from "@/lib/auth";
 import {
+  collectionPointLabel,
   FULFILMENT_LABELS,
   ORDER_STATUS_LABELS,
   type OrderStatus,
@@ -121,8 +122,8 @@ export default async function AccountPage() {
               <div className="mt-6 rounded-[1.75rem] border border-dashed border-sumi/20 bg-washi/30 px-6 py-12 text-center">
                 <p className="font-display text-2xl">Nothing here yet.</p>
                 <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-sumi/55">
-                  Your first order will appear here. Check out while signed in
-                  to keep your orders together.
+                  Your first order will appear here. Place an order and it
+                  will show up here.
                 </p>
                 <Link
                   href="/menu"
@@ -147,6 +148,10 @@ export default async function AccountPage() {
                         <p className="mt-1.5 text-[11px] font-semibold text-sumi/45">
                           {formatDate(order.createdAt, false)} ·{" "}
                           {FULFILMENT_LABELS[order.fulfilment]}
+                          {order.fulfilment === "collection" &&
+                          collectionPointLabel(order.collectionPoint)
+                            ? ` · ${collectionPointLabel(order.collectionPoint)}`
+                            : null}
                         </p>
                       </div>
                       <Badge variant={statusVariant(order.status)}>

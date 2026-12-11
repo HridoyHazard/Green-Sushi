@@ -31,7 +31,7 @@ export function TestimonialForm() {
     resolver: zodResolver(testimonialSchema),
     defaultValues: {
       name: "",
-      location: "Ipswich",
+      location: "",
       email: "",
       rating: 5,
       quote: "",
@@ -121,7 +121,7 @@ export function TestimonialForm() {
           </label>
           <Input
             id="review-location"
-            placeholder="Ipswich"
+            placeholder="London"
             aria-invalid={Boolean(errors.location)}
             {...register("location")}
           />

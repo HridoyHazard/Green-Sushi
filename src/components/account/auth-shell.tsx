@@ -53,7 +53,7 @@ export function AuthShell({
         <div className="absolute inset-x-10 bottom-10 rounded-2xl border border-rice/15 bg-sumi/60 p-6 text-rice backdrop-blur-md">
           <p className="flex items-center gap-2 text-[0.68rem] font-bold uppercase tracking-[0.18em] text-yuzu">
             <Leaf className="size-3.5" aria-hidden="true" />
-            Green Sushi · Ipswich
+            Green Sushi · Across the UK
           </p>
           <p className="mt-3 font-display text-2xl leading-snug">{quote}</p>
           <p className="mt-2 text-xs leading-5 text-rice/50">

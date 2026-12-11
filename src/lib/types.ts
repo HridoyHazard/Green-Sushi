@@ -47,6 +47,7 @@ export type OrderData = {
   publicToken: string;
   customer: { name: string; email: string; phone: string };
   fulfilment: "delivery" | "collection";
+  collectionPoint: string;
   address: string;
   postcode: string;
   requestedFor: string;
@@ -57,6 +58,7 @@ export type OrderData = {
   total: number;
   status: OrderStatus;
   notes: string;
+  packagingReturnedAt: string | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -121,6 +123,7 @@ export type AccountOrderSummary = {
   publicToken: string;
   status: OrderStatus;
   fulfilment: "delivery" | "collection";
+  collectionPoint: string;
   total: number;
   createdAt: string;
   items: { name: string; quantity: number }[];

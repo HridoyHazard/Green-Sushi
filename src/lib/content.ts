@@ -12,7 +12,7 @@ export const VALUES = [
   {
     number: "03",
     title: "Closer to the source",
-    body: "We start with Suffolk and UK suppliers where possible, and keep the menu honest about what is in season.",
+    body: "We start with UK suppliers where possible, and keep the menu honest about what is in season.",
   },
 ];
 
@@ -33,7 +33,7 @@ export const FAQS = [
   {
     question: "Where do you deliver?",
     answer:
-      "We deliver across Ipswich postcodes IP1–IP5. Collection is also available from our Ipswich kitchen; the exact collection point is confirmed on your order confirmation.",
+      "We deliver locally across the UK and offer collection from points in London, Birmingham, Manchester, Leeds, Bristol and Glasgow — you choose your point at checkout and it is confirmed on your order page.",
   },
   {
     question: "When should I order?",

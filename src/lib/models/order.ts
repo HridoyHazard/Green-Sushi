@@ -9,6 +9,7 @@ export interface OrderDocument {
   customerId: string;
   customer: { name: string; email: string; phone: string };
   fulfilment: "delivery" | "collection";
+  collectionPoint: string;
   address: string;
   postcode: string;
   requestedFor: string;
@@ -21,6 +22,7 @@ export interface OrderDocument {
   status: OrderStatus;
   paymentMethod: "pay-in-person";
   notes: string;
+  packagingReturnedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -63,6 +65,7 @@ const orderSchema = new Schema<OrderDocument>(
       enum: ["delivery", "collection"],
       index: true,
     },
+    collectionPoint: { type: String, default: "", trim: true, maxlength: 40 },
     address: { type: String, default: "", maxlength: 240 },
     postcode: { type: String, default: "", maxlength: 12 },
     requestedFor: { type: String, default: "As soon as possible", maxlength: 100 },
@@ -84,6 +87,7 @@ const orderSchema = new Schema<OrderDocument>(
       default: "pay-in-person",
     },
     notes: { type: String, default: "", maxlength: 500 },
+    packagingReturnedAt: { type: Date, default: null },
   },
   { timestamps: true },
 );

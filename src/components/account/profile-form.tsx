@@ -88,7 +88,7 @@ export function ProfileForm({ profile }: { profile: CustomerProfile }) {
           id="account-postcode"
           name="postcode"
           autoComplete="postal-code"
-          placeholder="IP1 2AB"
+          placeholder="LS1 4DY"
           className="uppercase"
           defaultValue={profile.postcode}
           aria-invalid={Boolean(state?.fieldErrors?.postcode)}

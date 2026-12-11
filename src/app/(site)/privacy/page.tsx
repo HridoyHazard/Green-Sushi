@@ -15,7 +15,7 @@ export const revalidate = 300;
 const sections = [
   {
     title: "Who we are",
-    body: "Green Sushi is a sushi takeaway operating in Ipswich, Suffolk. For privacy questions, contact us using the details on this page.",
+    body: "Green Sushi is a sushi takeaway operating collection points across the UK. For privacy questions, contact us using the details on this page.",
   },
   {
     title: "What we collect",

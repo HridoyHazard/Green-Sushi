@@ -67,6 +67,21 @@ export async function updateOrderStatusAction(formData: FormData) {
   revalidatePath("/admin");
 }
 
+export async function setPackagingReturnedAction(formData: FormData) {
+  await requireAdminAction();
+  const id = text(formData, "id");
+  if (!mongoose.isValidObjectId(id)) return;
+
+  await connectDB();
+  // shortcut: one-way mark (no undo) until staff actually need one.
+  await Order.updateOne(
+    { _id: id, packagingReturnedAt: null },
+    { $set: { packagingReturnedAt: new Date() } },
+  );
+  revalidatePath("/admin/orders");
+  revalidatePath("/sustainability");
+}
+
 export async function updateInquiryStatusAction(formData: FormData) {
   await requireAdminAction();
   const id = text(formData, "id");

@@ -16,11 +16,14 @@ import { Reveal } from "@/components/ui/reveal";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { SUSTAINABILITY_PILLARS } from "@/lib/content";
+import { getSustainabilityStats } from "@/lib/data";
+
+export const revalidate = 0;
 
 export const metadata: Metadata = {
   title: "Sustainability",
   description:
-    "How Green Sushi reduces plastic, food waste and delivery emissions in Ipswich — including the parts we have not solved yet.",
+    "How Green Sushi reduces plastic, food waste and delivery emissions — including the parts we have not solved yet.",
   alternates: { canonical: "/sustainability" },
 };
 
@@ -40,7 +43,9 @@ const NOT_YET = [
   "We do not publish a full carbon audit. We track packaging, waste and stock, and will publish real numbers when they are reliable rather than guesses.",
 ];
 
-export default function SustainabilityPage() {
+export default async function SustainabilityPage() {
+  const stats = await getSustainabilityStats();
+
   return (
     <>
       <PageHero
@@ -190,18 +195,34 @@ export default function SustainabilityPage() {
               </p>
               <div className="mt-6 grid grid-cols-2 gap-3">
                 <div className="rounded-xl bg-forest p-4 text-rice">
-                  <p className="font-display text-3xl">0</p>
+                  <p className="font-display text-3xl">{stats.boxesServed}</p>
                   <p className="mt-1 text-[10px] uppercase tracking-[0.14em] text-rice/50">
-                    single-use plastic items in a standard box
+                    boxes served, packed plastic-free
                   </p>
                 </div>
                 <div className="rounded-xl border border-sumi/10 bg-rice p-4">
-                  <p className="font-display text-3xl">IP1–5</p>
+                  <p className="font-display text-3xl">
+                    {stats.collectionShare}%
+                  </p>
                   <p className="mt-1 text-[10px] uppercase tracking-[0.14em] text-sumi/45">
-                    compact delivery radius
+                    collected in person
                   </p>
                 </div>
               </div>
+              <p className="mt-4 text-sm leading-6 text-sumi/60">
+                Packaging returned so far:{" "}
+                <span className="font-bold text-forest">
+                  {stats.packagingReturned}
+                </span>
+                . Bring your box back quoting your order number and
+                we&apos;ll log it for reuse or recycling where the material
+                allows.
+              </p>
+              <p className="mt-2 text-[11px] leading-5 text-sumi/45">
+                Live from your orders — cancelled orders aren&apos;t counted.
+                Small numbers are fine: we&apos;d rather publish real ones
+                than impressive ones.
+              </p>
               <Link
                 href="/contact"
                 className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-forest link-underline"

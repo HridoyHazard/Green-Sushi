@@ -43,8 +43,9 @@ export function SiteFooter({ content }: { content: SiteContentData }) {
           <div>
             <Logo inverted />
             <p className="mt-5 max-w-xs text-sm leading-6 text-rice/60">
-              Fresh nigiri, maki and plant-based sushi for Ipswich. Made in small
-              batches, wrapped without plastic, delivered with a little more care.
+              Fresh nigiri, maki and plant-based sushi, delivered or collected
+              across the UK. Made in small batches, wrapped without plastic,
+              delivered with a little more care.
             </p>
             <div className="mt-6 flex items-center gap-2">
               {content.instagramUrl ? (
@@ -128,14 +129,14 @@ export function SiteFooter({ content }: { content: SiteContentData }) {
               ))}
             </ul>
             <p className="mt-4 text-xs leading-5 text-rice/40">
-              Collection point confirmed with every order. Delivery across
-              IP1–IP5.
+              Collection points across the UK, confirmed with every order.
+              Delivery available locally — orders over £30 free.
             </p>
           </div>
         </div>
 
         <div className="flex flex-col gap-4 border-t border-rice/10 py-6 text-[11px] text-rice/40 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} Green Sushi, Ipswich. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Green Sushi. All rights reserved.</p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <Link href="/privacy" className="transition hover:text-rice/75">
               Privacy

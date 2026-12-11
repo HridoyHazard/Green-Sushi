@@ -11,7 +11,7 @@ import { TEAM, VALUES } from "@/lib/content";
 export const metadata: Metadata = {
   title: "Our story",
   description:
-    "Green Sushi is a small-batch sushi kitchen in Ipswich built around fresh food, fair prices and packaging that leaves nothing behind.",
+    "Green Sushi is a small-batch sushi kitchen built around fresh food, fair prices and packaging that leaves nothing behind — serving collection points across the UK.",
   alternates: { canonical: "/about" },
 };
 
@@ -41,7 +41,7 @@ export default function AboutPage() {
             </h2>
             <div className="mt-6 space-y-4 text-sm leading-7 text-sumi/60 sm:text-base sm:leading-8">
               <p>
-                Ipswich has a growing appetite for sushi, but too much of it
+                The UK has a growing appetite for sushi, but too much of it
                 arrives in a stack of single-use plastic and tastes like it was
                 made hours ago. For students and young professionals, the choice
                 is often between something cheap and something worth eating.
@@ -54,7 +54,7 @@ export default function AboutPage() {
               </p>
               <p>
                 It is not a grand chain or a pretend eco-brand. It is a small
-                Ipswich kitchen trying to do the basics properly — and to be
+                kitchen trying to do the basics properly — and to be
                 honest when it falls short.
               </p>
             </div>
@@ -196,7 +196,7 @@ export default function AboutPage() {
               Come hungry. Leave lighter.
             </h2>
             <p className="mt-2 max-w-lg text-sm leading-6 text-rice/55">
-              Collection or delivery across Ipswich. The menu changes with what
+              Collection points across the UK, or local delivery. The menu changes with what
               the kitchen can do well that week.
             </p>
           </div>

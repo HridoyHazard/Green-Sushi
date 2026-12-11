@@ -49,11 +49,9 @@ export default async function HomePage() {
     telephone: content.phone,
     address: {
       "@type": "PostalAddress",
-      addressLocality: "Ipswich",
-      addressRegion: "Suffolk",
       addressCountry: "GB",
     },
-    areaServed: { "@type": "City", name: "Ipswich" },
+    areaServed: { "@type": "Country", name: "United Kingdom" },
     hasMenu: `${process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"}/menu`,
   };
 
@@ -185,7 +183,7 @@ export default async function HomePage() {
               aria-hidden="true"
               className="jp-vertical absolute -right-1 top-8 hidden text-[11px] font-semibold text-forest/40 sm:block"
             >
-              緑の寿司 · イプスウィッチ
+              緑の寿司 · イギリス
             </span>
           </div>
         </div>
@@ -195,7 +193,7 @@ export default async function HomePage() {
         items={[
           "Plastic-free by default",
           "Made after you order",
-          "Suffolk suppliers first",
+          "UK suppliers first",
           "E-bike delivery plans",
           "Vegan & gluten-free choices",
           "Small batches, less waste",
@@ -223,7 +221,7 @@ export default async function HomePage() {
               </p>
             </div>
             <div className="absolute -left-4 top-8 hidden rounded-full border border-sumi/10 bg-rice px-4 py-2 text-[10px] font-bold uppercase tracking-[0.16em] text-moss shadow-sm sm:block">
-              Est. Ipswich · 2026
+              Est. 2026 · Across the UK
             </div>
           </Reveal>
 
@@ -399,7 +397,7 @@ export default async function HomePage() {
               <em>without the small print.</em>
             </h2>
             <p className="mt-5 max-w-lg text-sm leading-7 text-sumi/65">
-              Valid on food orders for collection or Ipswich delivery. Enter the
+              Valid on food orders for collection or local delivery. Enter the
               code at checkout and keep your student ID with you.
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-4">
@@ -436,7 +434,7 @@ export default async function HomePage() {
                 </p>
               </div>
               <div className="flex items-center justify-between border-t border-dashed border-sumi/20 pt-4 text-[10px] text-sumi/45">
-                <span>Ipswich · IP1–IP5</span>
+                <span>Across the UK</span>
                 <span>Food only</span>
               </div>
             </div>
@@ -541,8 +539,9 @@ export default async function HomePage() {
               <em className="text-yuzu">Let&apos;s eat.</em>
             </h2>
             <p className="mt-5 max-w-lg text-sm leading-7 text-rice/60">
-              Order before the kitchen gets busy. Collection is quick, delivery
-              covers IP1–IP5, and every box leaves without single-use plastic.
+              Order before the kitchen gets busy. Collection is quick at points
+              across the UK, delivery is local, and every box leaves without
+              single-use plastic.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link

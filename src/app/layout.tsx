@@ -23,17 +23,16 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Green Sushi | Sustainable sushi in Ipswich",
+    default: "Green Sushi | Sustainable sushi across the UK",
     template: "%s | Green Sushi",
   },
   description: SITE.description,
   applicationName: SITE.name,
   keywords: [
-    "sushi Ipswich",
+    "sushi delivery UK",
     "sustainable sushi",
-    "sushi delivery Ipswich",
-    "vegan sushi Suffolk",
-    "student takeaway Ipswich",
+    "vegan sushi UK",
+    "student takeaway UK",
     "plastic-free takeaway",
   ],
   authors: [{ name: "Green Sushi" }],
@@ -44,12 +43,12 @@ export const metadata: Metadata = {
     locale: "en_GB",
     url: "/",
     siteName: SITE.name,
-    title: "Green Sushi | Sustainable sushi in Ipswich",
+    title: "Green Sushi | Sustainable sushi across the UK",
     description: SITE.description,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Green Sushi | Sustainable sushi in Ipswich",
+    title: "Green Sushi | Sustainable sushi across the UK",
     description: SITE.description,
   },
   robots: {

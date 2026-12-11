@@ -10,7 +10,7 @@ import { getApprovedTestimonials } from "@/lib/data";
 export const metadata: Metadata = {
   title: "Reviews",
   description:
-    "Read pilot tasting feedback and leave a review for Green Sushi in Ipswich.",
+    "Read pilot tasting feedback and leave a review for Green Sushi.",
   alternates: { canonical: "/testimonials" },
 };
 

@@ -10,7 +10,7 @@ import { formatPrice } from "@/lib/utils";
 export const metadata: Metadata = {
   title: "Menu",
   description:
-    "Fresh nigiri, maki, sashimi, vegan rolls and student bundles made to order in Ipswich. Full allergen information on every dish.",
+    "Fresh nigiri, maki, sashimi, vegan rolls and student bundles made to order. Full allergen information on every dish.",
   alternates: { canonical: "/menu" },
 };
 
@@ -45,7 +45,7 @@ export default async function MenuPage() {
           </Badge>
           <Badge variant="default">
             <MapPin className="size-3" aria-hidden="true" />
-            Delivery IP1–IP5
+            UK collection points
           </Badge>
           <Badge variant="sage">
             <Leaf className="size-3" aria-hidden="true" />

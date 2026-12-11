@@ -7,7 +7,7 @@ import { formatPrice } from "@/lib/utils";
 export const metadata: Metadata = {
   title: "Terms",
   description:
-    "Ordering, delivery, collection, payment and cancellation terms for Green Sushi in Ipswich.",
+    "Ordering, delivery, collection, payment and cancellation terms for Green Sushi.",
   alternates: { canonical: "/terms" },
 };
 
@@ -27,7 +27,7 @@ export default async function TermsPage() {
     },
     {
       title: "Delivery and collection",
-      body: "We deliver to Ipswich postcodes IP1–IP5. You are responsible for providing a correct address, postcode and contact number. If we cannot reach you or the address at the agreed time, the order may be treated as collected and no refund is due. Collection details are confirmed with the order.",
+      body: "We deliver locally across the UK and offer collection from points across the UK — your chosen point is on your order confirmation. You are responsible for providing a correct address, postcode and contact number. If we cannot reach you or the address at the agreed time, the order may be treated as collected and no refund is due.",
     },
     {
       title: "Allergens and dietary needs",

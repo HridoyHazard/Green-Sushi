@@ -130,7 +130,7 @@ export function ContentForm({ content }: { content: SiteContentData }) {
               id="content-address"
               name="address"
               defaultValue={content.address}
-              placeholder="Ipswich, Suffolk"
+              placeholder="Collection points across the UK"
               aria-invalid={Boolean(errors.address)}
             />
             <FieldError message={errors.address?.[0]} />

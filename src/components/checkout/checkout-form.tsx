@@ -15,6 +15,7 @@ import { FieldError } from "@/components/ui/field-error";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { COLLECTION_POINTS } from "@/lib/constants";
 import { checkoutFormSchema } from "@/lib/validation";
 import type { CustomerProfile, SiteContentData } from "@/lib/types";
 import { cn, formatPrice } from "@/lib/utils";
@@ -63,6 +64,7 @@ export function CheckoutForm({
         phone: defaults?.phone ?? "",
       },
       fulfilment: "collection",
+      collectionPoint: "",
       address: defaults?.address ?? "",
       postcode: defaults?.postcode ?? "",
       requestedFor: "As soon as possible",
@@ -145,6 +147,13 @@ export function CheckoutForm({
       };
 
       if (!response.ok || !data.ok || !data.token) {
+        if (response.status === 401) {
+          toast.error(
+            "Your session has ended. Please sign in again to finish your order.",
+          );
+          router.push(`/login?next=${encodeURIComponent("/checkout")}`);
+          return;
+        }
         if (data.fieldErrors) {
           for (const [path, messages] of Object.entries(data.fieldErrors)) {
             if (messages[0]) {
@@ -239,12 +248,12 @@ export function CheckoutForm({
                 {
                   value: "collection",
                   title: "Collection",
-                  note: "From the Ipswich kitchen. Confirmed by email.",
+                  note: "Choose your point below. Confirmed on your order page.",
                 },
                 {
                   value: "delivery",
                   title: "Local delivery",
-                  note: `${formatPrice(content.deliveryFee)} · free over ${formatPrice(content.freeDeliveryThreshold)} · IP1–IP5`,
+                  note: `${formatPrice(content.deliveryFee)} · free over ${formatPrice(content.freeDeliveryThreshold)}`,
                 },
               ] as const
             ).map((option) => (
@@ -285,6 +294,32 @@ export function CheckoutForm({
             ))}
           </div>
 
+          {fulfilment === "collection" ? (
+            <div className="mt-4 max-w-md">
+              <label className="field-label" htmlFor="checkout-point">
+                Collection point
+              </label>
+              <Select
+                id="checkout-point"
+                aria-invalid={Boolean(errors.collectionPoint)}
+                {...register("collectionPoint")}
+              >
+                <option value="">Choose a collection point…</option>
+                {COLLECTION_POINTS.map((point) => (
+                  <option key={point.id} value={point.id}>
+                    {point.label}
+                  </option>
+                ))}
+              </Select>
+              <FieldError message={errors.collectionPoint?.message} />
+              <p className="mt-1.5 text-[11px] text-sumi/50">
+                We’ll confirm the exact door with your order. London, Birmingham,
+                Manchester, Leeds, Bristol and Glasgow points are open for
+                collection.
+              </p>
+            </div>
+          ) : null}
+
           {fulfilment === "delivery" ? (
             <div className="mt-4 grid gap-4 sm:grid-cols-[1fr_10rem]">
               <div>
@@ -307,7 +342,7 @@ export function CheckoutForm({
                 <Input
                   id="checkout-postcode"
                   autoComplete="postal-code"
-                  placeholder="IP1 2AB"
+                  placeholder="LS1 4DY"
                   className="uppercase"
                   aria-invalid={Boolean(errors.postcode)}
                   {...register("postcode")}

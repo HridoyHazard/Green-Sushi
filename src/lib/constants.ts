@@ -1,9 +1,9 @@
 export const SITE = {
   name: "Green Sushi",
   shortName: "Green Sushi",
-  location: "Ipswich, Suffolk",
+  location: "Collection points across the UK",
   description:
-    "Fresh nigiri, maki and plant-based sushi made to order in Ipswich. Plastic-free packaging, low-waste preparation, delivery or collection.",
+    "Fresh nigiri, maki and plant-based sushi made to order. Plastic-free packaging, low-waste preparation, delivery or collection from points across the UK.",
 } as const;
 
 export const MENU_CATEGORY_VALUES = [
@@ -90,3 +90,27 @@ export const FULFILMENT_LABELS = {
   delivery: "Local delivery",
   collection: "Collection",
 } as const;
+
+export const COLLECTION_POINT_VALUES = [
+  "london",
+  "birmingham",
+  "manchester",
+  "leeds",
+  "bristol",
+  "glasgow",
+] as const;
+
+export type CollectionPointId = (typeof COLLECTION_POINT_VALUES)[number];
+
+export const COLLECTION_POINTS = [
+  { id: "london", label: "London" },
+  { id: "birmingham", label: "Birmingham" },
+  { id: "manchester", label: "Manchester" },
+  { id: "leeds", label: "Leeds" },
+  { id: "bristol", label: "Bristol" },
+  { id: "glasgow", label: "Glasgow" },
+] as const satisfies readonly { id: CollectionPointId; label: string }[];
+
+export function collectionPointLabel(id: string | null | undefined): string {
+  return COLLECTION_POINTS.find((point) => point.id === id)?.label ?? "";
+}

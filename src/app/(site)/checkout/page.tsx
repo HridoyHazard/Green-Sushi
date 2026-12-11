@@ -2,21 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, Lock, Leaf } from "lucide-react";
 import { CheckoutForm } from "@/components/checkout/checkout-form";
-import { getCustomerSession } from "@/lib/auth";
+import { requireCustomerPage } from "@/lib/auth";
 import { getCustomerProfile, getSiteContent } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Checkout",
-  description: "Confirm your Green Sushi order for collection or Ipswich delivery.",
+  description: "Confirm your Green Sushi order for collection point pickup or local delivery.",
   robots: { index: false, follow: false },
 };
 
-export const revalidate = 300;
-
 export default async function CheckoutPage() {
+  const session = await requireCustomerPage("/checkout");
   const content = await getSiteContent();
-  const session = await getCustomerSession();
-  const profile = session ? await getCustomerProfile(session.sub) : null;
+  const profile = await getCustomerProfile(session.sub);
 
   return (
     <>
@@ -45,7 +43,7 @@ export default async function CheckoutPage() {
               </li>
               <li className="flex items-center gap-2">
                 <ArrowUpRight className="size-3.5 text-moss" aria-hidden="true" />
-                Delivery across Ipswich IP1–IP5
+                Collection points across the UK
               </li>
             </ul>
           </div>

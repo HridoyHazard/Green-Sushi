@@ -50,9 +50,9 @@ async function seed() {
   if (process.env.SEED_DEMO_DATA !== "false") {
     const menu = [
       {
-        name: "The Ipswich Roll",
-        slug: "ipswich-roll",
-        jpName: "イプスウィッチロール",
+        name: "The House Roll",
+        slug: "house-roll",
+        jpName: "ハウスロール",
         description:
           "Salmon, avocado and cucumber rolled to order, finished with toasted sesame and a little yuzu mayo.",
         price: 1150,
@@ -286,7 +286,7 @@ async function seed() {
     const testimonials = [
       {
         name: "Pilot tasting guest",
-        location: "Ipswich",
+        location: "London",
         rating: 5,
         quote:
           "The Garden Maki was the surprise — crisp, fresh and not an afterthought to the fish. The box came home without a scrap of plastic.",
@@ -296,7 +296,7 @@ async function seed() {
       },
       {
         name: "Pilot tasting guest",
-        location: "University of Suffolk",
+        location: "University student",
         rating: 5,
         quote:
           "The student bento made a study night feel like a treat. Generous, genuinely fresh, and the allergen notes made choosing easy.",
@@ -306,10 +306,10 @@ async function seed() {
       },
       {
         name: "Pilot tasting guest",
-        location: "Ipswich",
+        location: "Manchester",
         rating: 4,
         quote:
-          "Loved the Ipswich Roll. I would take a little more heat in the spicy tuna, but the rice and fish were spot on.",
+          "Loved the House Roll. I would take a little more heat in the spicy tuna, but the rice and fish were spot on.",
         approved: true,
         featured: false,
         pilot: true,
