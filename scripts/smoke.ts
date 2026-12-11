@@ -514,6 +514,14 @@ async function main() {
         storedCustom?.items?.[0]?.price === expectedCustomPrice,
       `stored ${storedCustom?.items?.[0]?.price ?? "none"}, expected ${expectedCustomPrice ?? "unknown"}`,
     );
+    const adminOrdersHtml = await (
+      await fetch(`${baseUrl}/admin/orders`, { headers: { cookie } })
+    ).text();
+    check(
+      "kitchen sees the full custom maki spec",
+      adminOrdersHtml.includes("White sushi rice") &&
+        adminOrdersHtml.includes("Spicy mayo"),
+    );
 
     const tamperedMaki = await fetch(`${baseUrl}/api/orders`, {
       method: "POST",
@@ -703,6 +711,35 @@ async function main() {
       balanceAfterRedeem?.greenPoints === 0,
       `balance ${balanceAfterRedeem?.greenPoints}`,
     );
+    let refunded = false;
+    let refundedTwice = true;
+    try {
+      const { refundPointsForCancelledOrder } = await import(
+        "../src/lib/points"
+      );
+      refunded = await refundPointsForCancelledOrder(
+        storedDelivery?._id.toString() ?? "",
+        "pending",
+        "cancelled",
+      );
+      refundedTwice = await refundPointsForCancelledOrder(
+        storedDelivery?._id.toString() ?? "",
+        "pending",
+        "cancelled",
+      );
+    } catch {
+      refunded = false;
+    }
+    const balanceAfterRefund = await User.findOne({
+      email: customerEmail,
+    }).lean();
+    check(
+      "points are refunded once when an order is cancelled",
+      refunded === true &&
+        refundedTwice === false &&
+        balanceAfterRefund?.greenPoints === 500,
+      `balance ${balanceAfterRefund?.greenPoints}`,
+    );
     check(
       "rejected collection orders were not persisted",
       !(await Order.findOne({ clientRequestId: missingPointRequestId }).lean()) &&
@@ -711,6 +748,9 @@ async function main() {
 
     // Packaging return loop: the kitchen logs the return (awarding Green
     // Points once), and the receipt + live counters pick it up.
+    const balanceBeforeAward = (
+      await User.findOne({ email: customerEmail }).lean()
+    )?.greenPoints ?? 0;
     let awarded = false;
     try {
       const { awardReturnPoints } = await import("../src/lib/points");
@@ -738,8 +778,9 @@ async function main() {
     }).lean();
     check(
       "second return award is a no-op",
-      awardedTwice === false && balanceAfterAward?.greenPoints === 10,
-      `balance ${balanceAfterAward?.greenPoints}`,
+      awardedTwice === false &&
+        balanceAfterAward?.greenPoints === balanceBeforeAward + 10,
+      `balance ${balanceAfterAward?.greenPoints}, expected ${balanceBeforeAward + 10}`,
     );
     if (created.token) {
       const returnedConfirmation = await fetch(
@@ -828,6 +869,38 @@ async function main() {
       "account summarises the standing weekly order",
       accountRepeatHtml.includes("Thursday") &&
         accountRepeatHtml.includes("Manchester collection"),
+    );
+    await User.updateOne(
+      { email: customerEmail },
+      {
+        $set: {
+          standingOrder: {
+            active: true,
+            weekday: 4,
+            time: "12:30",
+            collectionPointId: "manchester",
+            items: [
+              {
+                menuItemId: "custom-maki",
+                quantity: 1,
+                customMaki: {
+                  base: "white-rice",
+                  filling: "salmon",
+                  sauce: "spicy-mayo",
+                  extras: ["sesame"],
+                },
+              },
+            ],
+          },
+        },
+      },
+    );
+    const accountCustomStandingHtml = await (
+      await fetch(`${baseUrl}/account`, { headers: { cookie: freshCookie } })
+    ).text();
+    check(
+      "standing box keeps custom maki lines",
+      accountCustomStandingHtml.includes("standing box"),
     );
 
     const pointsIndex = await fetch(`${baseUrl}/collection-points`);

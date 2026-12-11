@@ -84,6 +84,15 @@ function mapOrder(doc: WithId<OrderDocument>): OrderData {
       name: item.name,
       price: item.price,
       quantity: item.quantity,
+      allergens: item.allergens ?? [],
+      customMaki: item.customMaki
+        ? {
+            base: item.customMaki.base,
+            filling: item.customMaki.filling,
+            sauce: item.customMaki.sauce,
+            extras: item.customMaki.extras ?? [],
+          }
+        : undefined,
     })),
     subtotal: doc.subtotal,
     deliveryFee: doc.deliveryFee,
@@ -219,6 +228,14 @@ export async function getCustomerProfile(
       items: (user.standingOrder?.items ?? []).map((item) => ({
         menuItemId: item.menuItemId,
         quantity: item.quantity,
+        customMaki: item.customMaki
+          ? {
+              base: item.customMaki.base,
+              filling: item.customMaki.filling,
+              sauce: item.customMaki.sauce,
+              extras: item.customMaki.extras ?? [],
+            }
+          : undefined,
       })),
     },
     greenPoints: user.greenPoints ?? 0,
@@ -250,6 +267,14 @@ export async function getCustomerOrders(
         menuItemId: item.menuItemId,
         name: item.name,
         quantity: item.quantity,
+        customMaki: item.customMaki
+          ? {
+              base: item.customMaki.base,
+              filling: item.customMaki.filling,
+              sauce: item.customMaki.sauce,
+              extras: item.customMaki.extras ?? [],
+            }
+          : undefined,
       })),
     };
   });

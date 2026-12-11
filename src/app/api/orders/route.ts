@@ -68,6 +68,7 @@ export async function POST(request: Request) {
 
     const existing = await Order.findOne({
       clientRequestId: data.clientRequestId,
+      customerId: session.sub,
     }).lean();
     if (existing) {
       return jsonResponse({
@@ -262,6 +263,20 @@ export async function POST(request: Request) {
         { new: true },
       );
       if (!deductedUser) {
+        // A concurrent retry may have created the order already; honour it
+        // instead of failing on points that order already spent.
+        const raced = await Order.findOne({
+          clientRequestId: data.clientRequestId,
+          customerId: session.sub,
+        }).lean();
+        if (raced) {
+          return jsonResponse({
+            ok: true,
+            token: raced.publicToken,
+            orderNumber: raced.orderNumber,
+            duplicate: true,
+          });
+        }
         return jsonResponse(
           {
             error: "Those Green Points are no longer available.",
@@ -274,11 +289,11 @@ export async function POST(request: Request) {
     }
     const refundPoints = async () => {
       if (deducted) {
-        deducted = false;
         await User.updateOne(
           { _id: session.sub },
           { $inc: { greenPoints: pointsRedeemed } },
         );
+        deducted = false;
       }
     };
 
@@ -305,6 +320,7 @@ export async function POST(request: Request) {
         ) {
           const duplicate = await Order.findOne({
             clientRequestId: data.clientRequestId,
+            customerId: session.sub,
           }).lean();
           if (duplicate) {
             await refundPoints();

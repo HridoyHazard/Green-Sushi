@@ -6,9 +6,11 @@ import { toast } from "sonner";
 import { useCart } from "@/components/cart/cart-provider";
 import { Button } from "@/components/ui/button";
 import type { DietaryTag } from "@/lib/constants";
+import type { CustomMakiInput } from "@/lib/maki";
 
 export type ResolvedLine = {
   id: string;
+  menuItemId?: string;
   name: string;
   slug: string;
   image: string;
@@ -18,6 +20,7 @@ export type ResolvedLine = {
   spiceLevel: number;
   category?: string;
   collectionPointId?: string;
+  customMaki?: CustomMakiInput;
   quantity: number;
   available: boolean;
 };
@@ -47,6 +50,7 @@ export function ReorderActions({
       addItem(
         {
           id: line.id,
+          menuItemId: line.menuItemId ?? line.id,
           name: line.name,
           slug: line.slug,
           image: line.image,
@@ -56,6 +60,7 @@ export function ReorderActions({
           spiceLevel: line.spiceLevel,
           category: line.category,
           collectionPointId: line.collectionPointId || undefined,
+          customMaki: line.customMaki,
         },
         line.quantity,
       );

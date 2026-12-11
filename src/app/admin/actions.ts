@@ -23,7 +23,7 @@ import {
   siteContentFormSchema,
 } from "@/lib/validation";
 import { DEFAULT_CONTENT } from "@/lib/defaults";
-import { awardReturnPoints } from "@/lib/points";
+import { awardReturnPoints, refundPointsForCancelledOrder } from "@/lib/points";
 
 export type FormState = {
   ok: boolean;
@@ -63,7 +63,15 @@ export async function updateOrderStatusAction(formData: FormData) {
   }
 
   await connectDB();
+  const previous = await Order.findById(id).select("status").lean();
   await Order.updateOne({ _id: id }, { $set: { status: parsed.data } });
+  if (previous) {
+    await refundPointsForCancelledOrder(
+      id,
+      previous.status,
+      parsed.data,
+    );
+  }
   revalidatePath("/admin/orders");
   revalidatePath("/admin");
 }

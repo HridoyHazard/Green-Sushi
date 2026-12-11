@@ -35,6 +35,18 @@ const standingItemSchema = new Schema(
   {
     menuItemId: { type: String, required: true },
     quantity: { type: Number, required: true, min: 1, max: 20 },
+    customMaki: {
+      type: new Schema(
+        {
+          base: { type: String, required: true },
+          filling: { type: String, required: true },
+          sauce: { type: String, required: true },
+          extras: { type: [String], default: [] },
+        },
+        { _id: false },
+      ),
+      required: false,
+    },
   },
   { _id: false },
 );

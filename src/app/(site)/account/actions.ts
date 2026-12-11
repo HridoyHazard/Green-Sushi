@@ -145,6 +145,14 @@ export async function saveStandingOrderAction(
           items: source.items.map((item) => ({
             menuItemId: item.menuItemId,
             quantity: item.quantity,
+            customMaki: item.customMaki
+              ? {
+                  base: item.customMaki.base,
+                  filling: item.customMaki.filling,
+                  sauce: item.customMaki.sauce,
+                  extras: item.customMaki.extras ?? [],
+                }
+              : undefined,
           })),
         },
       },

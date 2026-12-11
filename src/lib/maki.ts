@@ -162,9 +162,22 @@ export function customMakiSummary(
     sauce.price +
     extras.reduce((sum, extra) => sum + extra.price, 0);
 
-  const name = `Build-your-own maki (${filling.label}${
+  const name = `Build-your-own maki (${base.label}, ${filling.label}, ${sauce.label}${
     extras.length > 0 ? `, ${extras.map((extra) => extra.label).join(", ")}` : ""
   })`;
 
   return { name, price, allergens, dietary: Array.from(dietary) };
+}
+
+/** One-line build spec for kitchen/customer display. */
+export function customMakiSpec(input: CustomMakiInput): string {
+  const base = findOption(MAKI_BASES, input.base);
+  const filling = findOption(MAKI_FILLINGS, input.filling);
+  const sauce = findOption(MAKI_SAUCES, input.sauce);
+  const parts = [base?.label, filling?.label, sauce?.label].filter(Boolean);
+  for (const extraId of input.extras ?? []) {
+    const extra = findOption(MAKI_EXTRAS, extraId);
+    if (extra) parts.push(extra.label);
+  }
+  return parts.join(" · ");
 }

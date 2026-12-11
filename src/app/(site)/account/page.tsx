@@ -20,11 +20,8 @@ import {
   WEEKDAY_NAMES,
   type OrderStatus,
 } from "@/lib/constants";
-import {
-  getCustomerOrders,
-  getCustomerProfile,
-  getMenuItems,
-} from "@/lib/data";
+import { getCustomerOrders, getCustomerProfile, getMenuItems } from "@/lib/data";
+import { customMakiSummary } from "@/lib/maki";
 import { formatDate, formatPrice } from "@/lib/utils";
 import { logoutCustomerAction } from "./actions";
 
@@ -56,9 +53,33 @@ export default async function AccountPage() {
     (await getMenuItems()).map((item) => [item.id, item]),
   );
   const resolveLines = (
-    lines: { menuItemId: string; quantity: number }[],
+    lines: {
+      menuItemId: string;
+      quantity: number;
+      customMaki?: import("@/lib/maki").CustomMakiInput;
+    }[],
   ): ResolvedLine[] =>
     lines.map((line) => {
+      if (line.customMaki) {
+        const summary = customMakiSummary(line.customMaki);
+        const signature = `${line.customMaki.base}|${line.customMaki.filling}|${line.customMaki.sauce}|${[...line.customMaki.extras].sort().join("+")}`;
+        return {
+          id: `custom:${signature}`,
+          menuItemId: "custom-maki",
+          name: summary?.name ?? "Build-your-own maki",
+          slug: "custom-maki",
+          image: "/images/maki-board.jpg",
+          price: summary?.price ?? 0,
+          dietary: summary?.dietary ?? [],
+          allergens: summary?.allergens ?? [],
+          spiceLevel: line.customMaki.sauce === "spicy-mayo" ? 2 : 0,
+          category: "signature-rolls",
+          collectionPointId: "",
+          customMaki: line.customMaki,
+          quantity: line.quantity,
+          available: Boolean(summary),
+        };
+      }
       const item = menuById.get(line.menuItemId);
       return {
         id: line.menuItemId,

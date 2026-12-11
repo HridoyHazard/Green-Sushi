@@ -17,6 +17,7 @@ export type TasteProfile = {
 export type StandingOrderItem = {
   menuItemId: string;
   quantity: number;
+  customMaki?: import("./maki").CustomMakiInput;
 };
 
 export type StandingOrder = {
@@ -158,7 +159,12 @@ export type AccountOrderSummary = {
   collectionPoint: string;
   total: number;
   createdAt: string;
-  items: { menuItemId: string; name: string; quantity: number }[];
+  items: {
+    menuItemId: string;
+    name: string;
+    quantity: number;
+    customMaki?: import("./maki").CustomMakiInput;
+  }[];
 };
 
 export type ActionResult = {

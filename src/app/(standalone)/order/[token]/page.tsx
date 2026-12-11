@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { getOrderByToken, getSiteContent } from "@/lib/data";
 import { formatDate, formatPrice } from "@/lib/utils";
+import { customMakiSpec } from "@/lib/maki";
 import {
   collectionPointLabel,
   ORDER_STATUS_LABELS,
@@ -112,14 +113,19 @@ export default async function OrderConfirmationPage({
             <div>
               <h2 className="font-display text-2xl">In the box</h2>
               <ul className="mt-4 divide-y divide-sumi/10 border-y border-sumi/10">
-                {order.items.map((item) => (
+                {order.items.map((item, index) => (
                   <li
-                    key={item.menuItemId}
+                    key={index}
                     className="flex items-center justify-between gap-4 py-3 text-sm"
                   >
                     <span>
                       <span className="font-semibold">{item.quantity}×</span>{" "}
                       {item.name}
+                      {item.customMaki ? (
+                        <span className="mt-0.5 block text-[11px] leading-4 text-sumi/50">
+                          {customMakiSpec(item.customMaki)}
+                        </span>
+                      ) : null}
                     </span>
                     <span className="font-semibold tabular-nums">
                       {formatPrice(item.price * item.quantity)}

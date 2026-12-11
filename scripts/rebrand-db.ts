@@ -9,6 +9,9 @@ try {
 
 // One-off: bring pre-existing documents in line with the UK-wide rebrand.
 // The seed script uses $setOnInsert, so it never updates these rows.
+// WARNING: this overwrites the whole SiteContent document with defaults —
+// do not run it against a database whose site content has been customised
+// in admin (fees, codes, hours would reset).
 async function rebrand() {
   const { connectDB } = await import("../src/lib/db");
   const { MenuItem } = await import("../src/lib/models/menu-item");

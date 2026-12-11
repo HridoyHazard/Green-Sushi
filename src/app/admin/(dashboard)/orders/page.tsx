@@ -19,6 +19,7 @@ import {
   ORDER_STATUS_LABELS,
   type OrderStatus,
 } from "@/lib/constants";
+import { customMakiSpec } from "@/lib/maki";
 import { getOrders, getOrderStatusCounts } from "@/lib/data";
 import { formatDate, formatPrice } from "@/lib/utils";
 import {
@@ -280,20 +281,27 @@ export default async function AdminOrdersPage({
 
                 <div>
                   <ul className="space-y-1.5 text-xs">
-                    {order.items.map((item) => (
-                      <li
-                        key={item.menuItemId}
-                        className="flex justify-between gap-3"
-                      >
-                        <span className="text-sumi/60">
-                          <span className="font-semibold text-sumi">
-                            {item.quantity}×
-                          </span>{" "}
-                          {item.name}
-                        </span>
-                        <span className="tabular-nums text-sumi/45">
-                          {formatPrice(item.price * item.quantity)}
-                        </span>
+                    {order.items.map((item, index) => (
+                      <li key={`${item.menuItemId}-${index}`}>
+                        <div className="flex justify-between gap-3">
+                          <span className="text-sumi/60">
+                            <span className="font-semibold text-sumi">
+                              {item.quantity}×
+                            </span>{" "}
+                            {item.name}
+                          </span>
+                          <span className="tabular-nums text-sumi/45">
+                            {formatPrice(item.price * item.quantity)}
+                          </span>
+                        </div>
+                        {item.customMaki ? (
+                          <p className="mt-0.5 pl-6 text-[11px] leading-4 text-sumi/50">
+                            {customMakiSpec(item.customMaki)}
+                            {item.allergens && item.allergens.length > 0
+                              ? ` · Allergens: ${item.allergens.join(", ")}`
+                              : ""}
+                          </p>
+                        ) : null}
                       </li>
                     ))}
                   </ul>
@@ -315,6 +323,14 @@ export default async function AdminOrdersPage({
                         <span>Discount</span>
                         <span className="tabular-nums">
                           −{formatPrice(order.discount)}
+                        </span>
+                      </p>
+                    ) : null}
+                    {order.pointsRedeemed > 0 ? (
+                      <p className="flex justify-between text-moss">
+                        <span>Green Points</span>
+                        <span className="tabular-nums">
+                          −{formatPrice(order.pointsRedeemed)}
                         </span>
                       </p>
                     ) : null}

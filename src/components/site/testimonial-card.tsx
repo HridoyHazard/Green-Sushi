@@ -23,7 +23,11 @@ export function TestimonialCard({
           {/* Hosted by the reviewer; loaded directly, not through the optimizer. */}
           <Image
             src={testimonial.imageUrl}
-            alt=""
+            alt={
+              testimonial.dish
+                ? `Photo of ${testimonial.dish}`
+                : "Customer photo"
+            }
             fill
             sizes="(max-width: 768px) 100vw, 33vw"
             unoptimized
