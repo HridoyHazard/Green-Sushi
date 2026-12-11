@@ -29,6 +29,7 @@ export function AdminShell({
             <Link
               href="/"
               target="_blank"
+              rel="noreferrer noopener"
               className="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-sumi/55 transition hover:bg-sumi/5 hover:text-sumi"
             >
               <ExternalLink className="size-4" aria-hidden="true" />
@@ -71,6 +72,7 @@ export function AdminShell({
               <Link
                 href="/"
                 target="_blank"
+                rel="noreferrer noopener"
                 className="hidden items-center gap-1.5 rounded-full border border-sumi/10 px-3 py-1.5 text-[11px] font-semibold text-sumi/55 transition hover:border-forest/30 hover:text-forest sm:inline-flex"
               >
                 Live site

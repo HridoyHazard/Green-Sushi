@@ -1,10 +1,12 @@
 import type { MetadataRoute } from "next";
+import { COLLECTION_POINTS } from "@/lib/constants";
 
 const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
 const routes = [
   { path: "", priority: 1 },
   { path: "/menu", priority: 0.9 },
+  { path: "/collection-points", priority: 0.8 },
   { path: "/about", priority: 0.7 },
   { path: "/sustainability", priority: 0.7 },
   { path: "/offers", priority: 0.7 },
@@ -15,6 +17,10 @@ const routes = [
   { path: "/allergens", priority: 0.5 },
   { path: "/privacy", priority: 0.2 },
   { path: "/terms", priority: 0.2 },
+  ...COLLECTION_POINTS.map((point) => ({
+    path: `/collection-points/${point.id}`,
+    priority: 0.6,
+  })),
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
