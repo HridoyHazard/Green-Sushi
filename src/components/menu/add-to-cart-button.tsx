@@ -28,6 +28,9 @@ export function AddToCartButton({
           slug: item.slug,
           image: item.image,
           price: item.price,
+          dietary: item.dietary,
+          allergens: item.allergens,
+          spiceLevel: item.spiceLevel,
         });
         toast.success(`${item.name} added`, {
           description: "Your box is waiting at checkout.",

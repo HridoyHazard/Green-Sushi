@@ -4,7 +4,15 @@ import type {
   InquirySubject,
   MenuCategory,
   OrderStatus,
+  SpicePreference,
 } from "./constants";
+
+export type TasteProfile = {
+  spice: SpicePreference;
+  veganOnly: boolean;
+  glutenFreeOnly: boolean;
+  noRawFish: boolean;
+};
 
 export type MenuItemData = {
   id: string;
@@ -19,6 +27,7 @@ export type MenuItemData = {
   allergens: string[];
   featured: boolean;
   available: boolean;
+  spiceLevel: number;
   sortOrder: number;
 };
 
@@ -115,6 +124,7 @@ export type CustomerProfile = {
   phone: string;
   address: string;
   postcode: string;
+  taste: TasteProfile;
 };
 
 export type AccountOrderSummary = {

@@ -573,6 +573,45 @@ async function main() {
       "sustainability drops the hard-coded postcode tile",
       !sustainabilityHtml.includes("IP1–5"),
     );
+
+    // Taste profile: a vegan-only profile filters the menu and drives the
+    // home-page picks for a signed-in customer.
+    await User.updateOne(
+      { email: customerEmail },
+      {
+        $set: {
+          taste: {
+            spice: "",
+            veganOnly: true,
+            glutenFreeOnly: false,
+            noRawFish: false,
+          },
+        },
+      },
+    );
+    const menuTasteHtml = await (
+      await fetch(`${baseUrl}/menu`, { headers: { cookie: freshCookie } })
+    ).text();
+    check(
+      "menu respects the saved taste profile",
+      menuTasteHtml.includes(">Garden Maki<") &&
+        !menuTasteHtml.includes(">Salmon Nigiri<"),
+    );
+    const homeTasteHtml = await (
+      await fetch(`${baseUrl}/`, { headers: { cookie: freshCookie } })
+    ).text();
+    check(
+      "home shows picks for the saved taste profile",
+      homeTasteHtml.includes("Picked for") &&
+        homeTasteHtml.includes(">your taste.<"),
+    );
+    const accountTasteHtml = await (
+      await fetch(`${baseUrl}/account`, { headers: { cookie: freshCookie } })
+    ).text();
+    check(
+      "account has a taste profile section",
+      accountTasteHtml.includes("Taste profile"),
+    );
   } finally {
     await Order.deleteMany({
       clientRequestId: {

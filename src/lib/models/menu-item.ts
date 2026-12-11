@@ -18,6 +18,7 @@ export interface MenuItemDocument {
   allergens: string[];
   featured: boolean;
   available: boolean;
+  spiceLevel: number;
   sortOrder: number;
   createdAt: Date;
   updatedAt: Date;
@@ -52,6 +53,7 @@ const menuItemSchema = new Schema<MenuItemDocument>(
     allergens: { type: [String], default: [] },
     featured: { type: Boolean, default: false, index: true },
     available: { type: Boolean, default: true, index: true },
+    spiceLevel: { type: Number, default: 0, min: 0, max: 3 },
     sortOrder: { type: Number, default: 0 },
   },
   { timestamps: true },

@@ -4,7 +4,8 @@ import { ArrowUpRight, Clock, Leaf, MapPin } from "lucide-react";
 import { MenuBrowser } from "@/components/menu/menu-browser";
 import { PageHero } from "@/components/site/page-hero";
 import { Badge } from "@/components/ui/badge";
-import { getMenuItems } from "@/lib/data";
+import { getCurrentCustomerSession } from "@/lib/auth";
+import { getCustomerProfile, getMenuItems } from "@/lib/data";
 import { formatPrice } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -14,9 +15,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "/menu" },
 };
 
-export const revalidate = 300;
-
 export default async function MenuPage() {
+  const session = await getCurrentCustomerSession();
+  const profile = session ? await getCustomerProfile(session.sub) : null;
   const items = await getMenuItems();
   const minPrice = items.reduce(
     (min, item) => Math.min(min, item.price),
@@ -74,7 +75,7 @@ export default async function MenuPage() {
               <ArrowUpRight className="size-3.5" aria-hidden="true" />
             </Link>
           </div>
-          <MenuBrowser items={items} />
+          <MenuBrowser items={items} taste={profile?.taste} />
         </div>
       </section>
     </>

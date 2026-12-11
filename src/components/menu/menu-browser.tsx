@@ -13,21 +13,32 @@ import {
   type DietaryTag,
   type MenuCategory,
 } from "@/lib/constants";
-import type { MenuItemData } from "@/lib/types";
+import type { MenuItemData, TasteProfile } from "@/lib/types";
+import { isDefaultTaste, matchesTaste } from "@/lib/taste";
 import { cn } from "@/lib/utils";
 
 type CategoryFilter = "all" | MenuCategory;
 
-export function MenuBrowser({ items }: { items: MenuItemData[] }) {
+export function MenuBrowser({
+  items,
+  taste,
+}: {
+  items: MenuItemData[];
+  taste?: TasteProfile;
+}) {
   const [category, setCategory] = useState<CategoryFilter>("all");
   const [query, setQuery] = useState("");
   const [diets, setDiets] = useState<DietaryTag[]>([]);
   const [excludedAllergen, setExcludedAllergen] = useState("");
   const [showFilters, setShowFilters] = useState(false);
+  const [safeMode, setSafeMode] = useState(
+    () => Boolean(taste && !isDefaultTaste(taste)),
+  );
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
     return items.filter((item) => {
+      if (safeMode && taste && !matchesTaste(item, taste)) return false;
       if (category !== "all" && item.category !== category) return false;
       if (needle) {
         const haystack = `${item.name} ${item.jpName} ${item.description}`.toLowerCase();
@@ -39,7 +50,7 @@ export function MenuBrowser({ items }: { items: MenuItemData[] }) {
       }
       return true;
     });
-  }, [items, category, query, diets, excludedAllergen]);
+  }, [items, category, query, diets, excludedAllergen, safeMode, taste]);
 
   const activeFilters =
     (category !== "all" ? 1 : 0) + diets.length + (excludedAllergen ? 1 : 0);
@@ -99,6 +110,21 @@ export function MenuBrowser({ items }: { items: MenuItemData[] }) {
               >
                 Reset
               </Button>
+            ) : null}
+            {taste && !isDefaultTaste(taste) ? (
+              <button
+                type="button"
+                aria-pressed={safeMode}
+                onClick={() => setSafeMode((current) => !current)}
+                className={cn(
+                  "inline-flex h-11 items-center rounded-full border px-4 text-sm font-semibold transition",
+                  safeMode
+                    ? "border-forest bg-forest text-rice"
+                    : "border-sumi/15 bg-rice text-sumi/70 hover:border-forest/40",
+                )}
+              >
+                Allergen-safe picks
+              </button>
             ) : null}
           </div>
         </div>

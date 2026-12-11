@@ -40,6 +40,16 @@ export const DIETARY_TAGS = [
 
 export type DietaryTag = (typeof DIETARY_VALUES)[number];
 
+export const SPICE_VALUES = ["mild", "medium", "hot"] as const;
+export type SpicePreference = "" | (typeof SPICE_VALUES)[number];
+
+/** Highest dish spiceLevel (0–3) each preference tolerates. */
+export const SPICE_CAPS: Record<Exclude<SpicePreference, "">, number> = {
+  mild: 1,
+  medium: 2,
+  hot: 3,
+};
+
 export const ALLERGENS = [
   "Cereals containing gluten",
   "Crustaceans",

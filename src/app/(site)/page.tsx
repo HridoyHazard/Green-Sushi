@@ -17,14 +17,16 @@ import { MenuItemCard } from "@/components/menu/menu-item-card";
 import { FaqList } from "@/components/site/faq-list";
 import { TestimonialCard } from "@/components/site/testimonial-card";
 import { FAQS, SUSTAINABILITY_PILLARS, VALUES } from "@/lib/content";
+import { getCurrentCustomerSession } from "@/lib/auth";
 import {
   getApprovedTestimonials,
+  getCustomerProfile,
   getFeaturedMenuItems,
+  getMenuItems,
   getSiteContent,
 } from "@/lib/data";
+import { isDefaultTaste, matchesTaste } from "@/lib/taste";
 import { formatPrice } from "@/lib/utils";
-
-export const revalidate = 300;
 
 export default async function HomePage() {
   const [content, featuredItems, testimonials] = await Promise.all([
@@ -32,6 +34,15 @@ export default async function HomePage() {
     getFeaturedMenuItems(3),
     getApprovedTestimonials({ limit: 3 }),
   ]);
+
+  const session = await getCurrentCustomerSession();
+  const profile = session ? await getCustomerProfile(session.sub) : null;
+  const forYou =
+    profile && !isDefaultTaste(profile.taste)
+      ? (await getMenuItems())
+          .filter((item) => matchesTaste(item, profile.taste))
+          .slice(0, 3)
+      : [];
 
   const heroItem = featuredItems[0];
   const [titleStart, ...titleRest] = content.heroTitle.split(",");
@@ -261,6 +272,40 @@ export default async function HomePage() {
           </Reveal>
         </div>
       </section>
+
+      {/* For-you picks from the signed-in taste profile */}
+      {forYou.length > 0 ? (
+        <section className="border-t border-sumi/10 bg-washi/60 py-16 sm:py-20">
+          <div className="container-page">
+            <Reveal>
+              <p className="rule-label">For your taste</p>
+              <h2 className="mt-4 max-w-xl font-display text-4xl leading-[1.02] tracking-[-0.04em] sm:text-5xl">
+                Picked for
+                <br />
+                <em className="text-moss">your taste.</em>
+              </h2>
+              <p className="mt-4 max-w-lg text-sm leading-7 text-sumi/60">
+                From your saved taste profile on your account. Change it any
+                time — the menu follows.
+              </p>
+            </Reveal>
+            <div className="mt-10 grid gap-5 md:grid-cols-3">
+              {forYou.map((item, index) => (
+                <Reveal key={item.id} delay={index * 0.07}>
+                  <MenuItemCard item={item} />
+                </Reveal>
+              ))}
+            </div>
+            <Link
+              href="/account"
+              className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-forest link-underline"
+            >
+              Edit your taste profile
+              <ArrowUpRight className="size-4" aria-hidden="true" />
+            </Link>
+          </div>
+        </section>
+      ) : null}
 
       {/* Signature menu */}
       <section className="grain relative overflow-hidden bg-forest py-20 text-rice sm:py-28">

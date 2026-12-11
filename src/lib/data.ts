@@ -41,6 +41,7 @@ function mapMenuItem(doc: WithId<MenuItemDocument>): MenuItemData {
     allergens: doc.allergens ?? [],
     featured: Boolean(doc.featured),
     available: Boolean(doc.available),
+    spiceLevel: doc.spiceLevel ?? 0,
     sortOrder: doc.sortOrder ?? 0,
   };
 }
@@ -199,6 +200,12 @@ export async function getCustomerProfile(
     phone: user.phone ?? "",
     address: user.address ?? "",
     postcode: user.postcode ?? "",
+    taste: {
+      spice: user.taste?.spice ?? "",
+      veganOnly: Boolean(user.taste?.veganOnly),
+      glutenFreeOnly: Boolean(user.taste?.glutenFreeOnly),
+      noRawFish: Boolean(user.taste?.noRawFish),
+    },
   };
 }
 

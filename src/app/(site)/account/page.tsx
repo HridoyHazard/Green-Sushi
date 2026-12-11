@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { ArrowUpRight, LogOut, ShieldCheck } from "lucide-react";
 import { ProfileForm } from "@/components/account/profile-form";
 import { PasswordForm } from "@/components/account/password-form";
+import { TasteForm } from "@/components/account/taste-form";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { requireCustomerPage } from "@/lib/auth";
@@ -94,6 +95,15 @@ export default async function AccountPage() {
               </p>
               <div className="mt-6">
                 <PasswordForm />
+              </div>
+            </div>
+            <div className="rounded-[1.75rem] border border-sumi/10 bg-washi/40 p-6 sm:col-span-2 sm:p-8">
+              <h2 className="font-display text-2xl">Taste profile</h2>
+              <p className="mt-1 text-xs leading-5 text-sumi/50">
+                Spice heat and the filters your menu and picks should respect.
+              </p>
+              <div className="mt-6">
+                <TasteForm taste={profile.taste} />
               </div>
             </div>
           </div>

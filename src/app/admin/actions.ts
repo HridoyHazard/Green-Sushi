@@ -152,6 +152,7 @@ export async function saveMenuItemAction(
     allergens: ids(formData, "allergens"),
     featured: formData.get("featured") === "on",
     available: formData.get("available") === "on",
+    spiceLevel: text(formData, "spiceLevel", "0"),
     sortOrder: text(formData, "sortOrder", "0"),
   };
 

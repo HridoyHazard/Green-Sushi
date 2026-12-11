@@ -96,7 +96,7 @@ export function MenuForm({ item }: { item?: MenuItemData }) {
               id="menu-jpName"
               name="jpName"
               defaultValue={item?.jpName}
-              placeholder="イプスウィッチロール"
+              placeholder="ハウスロール"
             />
             <FieldError message={errors.jpName?.[0]} />
           </div>
@@ -147,6 +147,23 @@ export function MenuForm({ item }: { item?: MenuItemData }) {
               aria-invalid={Boolean(errors.price)}
             />
             <FieldError message={errors.price?.[0]} />
+          </div>
+          <div>
+            <label className="field-label" htmlFor="menu-spiceLevel">
+              Spice level
+            </label>
+            <Select
+              id="menu-spiceLevel"
+              name="spiceLevel"
+              defaultValue={String(item?.spiceLevel ?? 0)}
+              aria-invalid={Boolean(errors.spiceLevel)}
+            >
+              <option value="0">None</option>
+              <option value="1">Mild</option>
+              <option value="2">Medium</option>
+              <option value="3">Hot</option>
+            </Select>
+            <FieldError message={errors.spiceLevel?.[0]} />
           </div>
           <div>
             <label className="field-label" htmlFor="menu-sortOrder">

@@ -77,6 +77,15 @@ export const profileSchema = z.object({
     ),
 });
 
+export const tasteProfileSchema = z.object({
+  spice: z.enum(["", "mild", "medium", "hot"]),
+  veganOnly: z.boolean(),
+  glutenFreeOnly: z.boolean(),
+  noRawFish: z.boolean(),
+});
+
+export type TasteProfileInput = z.infer<typeof tasteProfileSchema>;
+
 export const passwordChangeSchema = z
   .object({
     currentPassword: z.string().min(1, "Enter your current password"),
@@ -123,6 +132,7 @@ export const menuItemInputSchema = z.object({
   allergens: z.array(z.string().trim().min(1).max(60)),
   featured: z.boolean(),
   available: z.boolean(),
+  spiceLevel: z.coerce.number().int().min(0).max(3).default(0),
   sortOrder: z.coerce.number().int().min(0).max(999),
 });
 

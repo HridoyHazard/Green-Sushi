@@ -62,6 +62,7 @@ async function seed() {
         allergens: ["Fish", "Eggs", "Soy", "Sesame"],
         featured: true,
         available: true,
+        spiceLevel: 1,
         sortOrder: 10,
       },
       {
@@ -77,6 +78,7 @@ async function seed() {
         allergens: ["Fish", "Soy", "Sesame"],
         featured: false,
         available: true,
+        spiceLevel: 3,
         sortOrder: 20,
       },
       {
@@ -167,6 +169,7 @@ async function seed() {
         allergens: ["Fish", "Soy", "Sesame"],
         featured: false,
         available: true,
+        spiceLevel: 1,
         sortOrder: 80,
       },
       {
@@ -212,6 +215,7 @@ async function seed() {
         allergens: ["Fish", "Soy", "Sesame"],
         featured: false,
         available: true,
+        spiceLevel: 1,
         sortOrder: 110,
       },
       {

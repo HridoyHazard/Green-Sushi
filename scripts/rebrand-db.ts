@@ -34,6 +34,16 @@ async function rebrand() {
     },
   );
 
+  // Spice levels for taste-profile filtering (seed uses $setOnInsert).
+  for (const [slug, spiceLevel] of [
+    ["house-roll", 1],
+    ["spicy-tuna-maki", 3],
+    ["aburi-salmon-set", 1],
+    ["yuzu-salmon-poke", 1],
+  ] as const) {
+    await MenuItem.updateOne({ slug }, { $set: { spiceLevel } });
+  }
+
   await Testimonial.updateOne(
     { quote: /Garden Maki was the surprise/ },
     { $set: { location: "London" } },

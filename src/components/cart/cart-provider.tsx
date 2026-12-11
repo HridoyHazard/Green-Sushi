@@ -10,6 +10,8 @@ import {
   type ReactNode,
 } from "react";
 
+import type { DietaryTag } from "@/lib/constants";
+
 export type CartLine = {
   id: string;
   name: string;
@@ -17,6 +19,9 @@ export type CartLine = {
   image: string;
   price: number;
   quantity: number;
+  dietary?: DietaryTag[];
+  allergens?: string[];
+  spiceLevel?: number;
 };
 
 type AddableItem = Omit<CartLine, "quantity">;

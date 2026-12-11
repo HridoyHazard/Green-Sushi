@@ -16,6 +16,7 @@ import {
   fieldErrors,
   passwordChangeSchema,
   profileSchema,
+  tasteProfileSchema,
 } from "@/lib/validation";
 
 export type AccountFormState = {
@@ -58,6 +59,38 @@ export async function updateProfileAction(
   );
   revalidatePath("/account");
   return { ok: true, message: "Profile saved." };
+}
+
+export async function updateTasteAction(
+  _previous: AccountFormState,
+  formData: FormData,
+): Promise<AccountFormState> {
+  const session = await requireCustomerAction();
+
+  const parsed = tasteProfileSchema.safeParse({
+    spice: text(formData, "spice"),
+    veganOnly: formData.get("veganOnly") === "on",
+    glutenFreeOnly: formData.get("glutenFreeOnly") === "on",
+    noRawFish: formData.get("noRawFish") === "on",
+  });
+
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: "Please check the highlighted fields.",
+      fieldErrors: fieldErrors(parsed.error),
+    };
+  }
+
+  await connectDB();
+  await User.updateOne(
+    { _id: session.sub, role: "customer" },
+    { $set: { taste: parsed.data } },
+  );
+  revalidatePath("/account");
+  revalidatePath("/menu");
+  revalidatePath("/");
+  return { ok: true, message: "Taste profile saved." };
 }
 
 export async function changePasswordAction(

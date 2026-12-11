@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { COLLECTION_POINTS } from "@/lib/constants";
+import { tasteConflicts } from "@/lib/taste";
 import { checkoutFormSchema } from "@/lib/validation";
 import type { CustomerProfile, SiteContentData } from "@/lib/types";
 import { cn, formatPrice } from "@/lib/utils";
@@ -39,7 +40,7 @@ export function CheckoutForm({
   content: SiteContentData;
   defaults?: Pick<
     CustomerProfile,
-    "name" | "email" | "phone" | "address" | "postcode"
+    "name" | "email" | "phone" | "address" | "postcode" | "taste"
   >;
 }) {
   const router = useRouter();
@@ -90,6 +91,15 @@ export function CheckoutForm({
   const total = Math.max(0, subtotal + deliveryFee - discount);
   const belowMinimum =
     fulfilment === "delivery" && subtotal > 0 && subtotal < content.minimumOrder;
+  const conflicts = tasteConflicts(
+    items.map((item) => ({
+      name: item.name,
+      dietary: item.dietary ?? [],
+      allergens: item.allergens ?? [],
+      spiceLevel: item.spiceLevel ?? 0,
+    })),
+    defaults?.taste,
+  );
 
   useEffect(() => {
     // Don't bounce to the menu when the basket empties because the order was placed.
@@ -410,6 +420,16 @@ export function CheckoutForm({
           <h2 id="confirm-heading" className="font-display text-2xl">
             4. Check and confirm
           </h2>
+          {conflicts.length > 0 ? (
+            <p
+              role="alert"
+              className="mt-4 rounded-xl border border-yuzu/50 bg-yuzu/25 px-4 py-3 text-xs leading-5 text-sumi/75"
+            >
+              <span className="font-semibold">Outside your taste profile: </span>
+              {conflicts.join(", ")}. You can still order them — just flagging
+              it against the choices on your account.
+            </p>
+          ) : null}
           <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-2xl border border-sumi/15 bg-washi/45 p-4">
             <input
               type="checkbox"

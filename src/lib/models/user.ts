@@ -1,4 +1,5 @@
 import { model, models, Schema, type Model } from "mongoose";
+import type { TasteProfile } from "@/lib/types";
 
 export interface UserDocument {
   name: string;
@@ -7,11 +8,26 @@ export interface UserDocument {
   phone: string;
   address: string;
   postcode: string;
+  taste: TasteProfile;
   role: "admin" | "customer";
   tokenVersion: number;
   createdAt: Date;
   updatedAt: Date;
 }
+
+const tasteSchema = new Schema<TasteProfile>(
+  {
+    spice: {
+      type: String,
+      enum: ["", "mild", "medium", "hot"],
+      default: "",
+    },
+    veganOnly: { type: Boolean, default: false },
+    glutenFreeOnly: { type: Boolean, default: false },
+    noRawFish: { type: Boolean, default: false },
+  },
+  { _id: false },
+);
 
 const userSchema = new Schema<UserDocument>(
   {
@@ -28,6 +44,15 @@ const userSchema = new Schema<UserDocument>(
     phone: { type: String, default: "", trim: true, maxlength: 30 },
     address: { type: String, default: "", trim: true, maxlength: 240 },
     postcode: { type: String, default: "", trim: true, maxlength: 12 },
+    taste: {
+      type: tasteSchema,
+      default: () => ({
+        spice: "",
+        veganOnly: false,
+        glutenFreeOnly: false,
+        noRawFish: false,
+      }),
+    },
     role: { type: String, enum: ["admin", "customer"], default: "customer" },
     tokenVersion: { type: Number, default: 0, min: 0 },
   },
