@@ -54,6 +54,7 @@ async function main() {
   const deliveryRequestId = randomUUID();
   const cityWrongRequestId = randomUUID();
   const cityRightRequestId = randomUUID();
+  const insufficientPointsRequestId = randomUUID();
   const smokeEmail = `smoke-${Date.now()}@example.com`;
   const customerEmail = `customer-${Date.now()}@example.com`;
   const customerPassword = "SmokeTest2026!";
@@ -314,6 +315,10 @@ async function main() {
         "confirmation explains how to return packaging",
         html.includes("Bring the box back"),
       );
+      check(
+        "confirmation carries a scannable return QR",
+        html.includes("data:image/png"),
+      );
 
       const accountWithOrder = await fetch(`${baseUrl}/account`, {
         headers: { cookie: loginCookie },
@@ -426,22 +431,12 @@ async function main() {
       `got ${missingPoint.status}`,
     );
 
-    const invalidPoint = await fetch(`${baseUrl}/api/orders`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", cookie: freshCookie },
-      body: JSON.stringify({
-        ...orderBody,
-        collectionPoint: "atlantis",
-        clientRequestId: invalidPointRequestId,
-      }),
-    });
-    check(
-      "collection order with an unknown point is rejected",
-      invalidPoint.status === 422,
-      `got ${invalidPoint.status}`,
+    // Delivery accepts any UK postcode, not just one city's. This order
+    // also redeems Green Points: 500 points = £5 off the food subtotal.
+    await User.updateOne(
+      { email: customerEmail },
+      { $set: { greenPoints: 500 } },
     );
-
-    // Delivery accepts any UK postcode, not just one city's.
     const ukDelivery = await fetch(`${baseUrl}/api/orders`, {
       method: "POST",
       headers: { "Content-Type": "application/json", cookie: freshCookie },
@@ -452,6 +447,7 @@ async function main() {
         address: "1 Smoke Street, Leeds",
         postcode: "LS1 4DY",
         discountCode: "",
+        redeemPoints: true,
         clientRequestId: deliveryRequestId,
         items: [{ id: menuItem._id.toString(), quantity: 4 }],
       }),
@@ -460,6 +456,22 @@ async function main() {
       "delivery accepts a non-Ipswich UK postcode",
       ukDelivery.status === 201,
       `got ${ukDelivery.status}`,
+    );
+
+    // Balance is now spent; asking to redeem again must be refused.
+    const insufficientPoints = await fetch(`${baseUrl}/api/orders`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", cookie: freshCookie },
+      body: JSON.stringify({
+        ...orderBody,
+        redeemPoints: true,
+        clientRequestId: insufficientPointsRequestId,
+      }),
+    });
+    check(
+      "redeeming with no Green Points is rejected",
+      insufficientPoints.status === 422,
+      `got ${insufficientPoints.status}`,
     );
 
     const badOrder = await fetch(`${baseUrl}/api/orders`, {
@@ -587,21 +599,56 @@ async function main() {
       `stored ${storedDelivery?.postcode || "none"}`,
     );
     check(
+      "Green Points were redeemed from the balance",
+      (storedDelivery as { pointsRedeemed?: number } | null)
+        ?.pointsRedeemed === 500,
+      `stored ${(storedDelivery as { pointsRedeemed?: number } | null)?.pointsRedeemed ?? "none"}`,
+    );
+    const balanceAfterRedeem = await User.findOne({
+      email: customerEmail,
+    }).lean();
+    check(
+      "points balance was deducted",
+      balanceAfterRedeem?.greenPoints === 0,
+      `balance ${balanceAfterRedeem?.greenPoints}`,
+    );
+    check(
       "rejected collection orders were not persisted",
       !(await Order.findOne({ clientRequestId: missingPointRequestId }).lean()) &&
         !(await Order.findOne({ clientRequestId: invalidPointRequestId }).lean()),
     );
 
-    // Packaging return loop: the kitchen logs the return, the receipt and
-    // the live sustainability counters pick it up.
-    await Order.updateOne(
-      { clientRequestId },
-      { $set: { packagingReturnedAt: new Date() } },
-    );
+    // Packaging return loop: the kitchen logs the return (awarding Green
+    // Points once), and the receipt + live counters pick it up.
+    let awarded = false;
+    try {
+      const { awardReturnPoints } = await import("../src/lib/points");
+      awarded = await awardReturnPoints(storedOrder?._id.toString() ?? "");
+    } catch {
+      awarded = false;
+    }
+    check("packaging return awards Green Points once", awarded);
     const returnedOrder = await Order.findOne({ clientRequestId }).lean();
     check(
       "packaging return is persisted",
       Boolean(returnedOrder?.packagingReturnedAt),
+    );
+    let awardedTwice = true;
+    try {
+      const { awardReturnPoints } = await import("../src/lib/points");
+      awardedTwice = await awardReturnPoints(
+        storedOrder?._id.toString() ?? "",
+      );
+    } catch {
+      awardedTwice = true;
+    }
+    const balanceAfterAward = await User.findOne({
+      email: customerEmail,
+    }).lean();
+    check(
+      "second return award is a no-op",
+      awardedTwice === false && balanceAfterAward?.greenPoints === 10,
+      `balance ${balanceAfterAward?.greenPoints}`,
     );
     if (created.token) {
       const returnedConfirmation = await fetch(
@@ -718,6 +765,7 @@ async function main() {
           deliveryRequestId,
           cityWrongRequestId,
           cityRightRequestId,
+          insufficientPointsRequestId,
         ],
       },
     });

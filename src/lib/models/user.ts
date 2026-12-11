@@ -10,6 +10,7 @@ export interface UserDocument {
   postcode: string;
   taste: TasteProfile;
   standingOrder: StandingOrder;
+  greenPoints: number;
   role: "admin" | "customer";
   tokenVersion: number;
   createdAt: Date;
@@ -83,6 +84,7 @@ const userSchema = new Schema<UserDocument>(
         items: [],
       }),
     },
+    greenPoints: { type: Number, default: 0, min: 0 },
     role: { type: String, enum: ["admin", "customer"], default: "customer" },
     tokenVersion: { type: Number, default: 0, min: 0 },
   },

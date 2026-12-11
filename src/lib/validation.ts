@@ -184,6 +184,7 @@ const checkoutFields = {
     .default("As soon as possible"),
   notes: z.string().trim().max(500).optional().default(""),
   discountCode: z.string().trim().max(30).optional().default(""),
+  redeemPoints: z.boolean().optional().default(false),
   allergenAck: z
     .boolean()
     .refine((value) => value, "Confirm you have checked the allergen information"),

@@ -18,6 +18,7 @@ export interface OrderDocument {
   deliveryFee: number;
   discount: number;
   discountCode: string;
+  pointsRedeemed: number;
   total: number;
   status: OrderStatus;
   paymentMethod: "pay-in-person";
@@ -74,6 +75,7 @@ const orderSchema = new Schema<OrderDocument>(
     deliveryFee: { type: Number, required: true, min: 0 },
     discount: { type: Number, required: true, min: 0 },
     discountCode: { type: String, default: "", maxlength: 30 },
+    pointsRedeemed: { type: Number, default: 0, min: 0 },
     total: { type: Number, required: true, min: 0 },
     status: {
       type: String,

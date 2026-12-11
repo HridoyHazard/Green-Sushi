@@ -126,6 +126,13 @@ export default async function AccountPage() {
               <div className="mt-6">
                 <ProfileForm profile={profile} />
               </div>
+              <p className="mt-5 rounded-xl bg-sage/15 px-4 py-3 text-xs leading-5 text-sumi/65">
+                <span className="font-semibold text-forest">
+                  Green Points: {profile.greenPoints}
+                </span>{" "}
+                ({formatPrice(profile.greenPoints)} off). You earn 10 points
+                every time the kitchen logs a box return.
+              </p>
             </div>
 
             <div className="rounded-[1.75rem] border border-sumi/10 bg-washi/40 p-6 sm:p-8">

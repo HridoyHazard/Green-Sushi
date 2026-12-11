@@ -6,6 +6,7 @@ import { getRequestIp, isSameOrigin, jsonResponse } from "@/lib/api";
 import { getSiteContent } from "@/lib/data";
 import { MenuItem, type MenuItemDocument } from "@/lib/models/menu-item";
 import { Order } from "@/lib/models/order";
+import { User } from "@/lib/models/user";
 import { rateLimit } from "@/lib/rate-limit";
 import { checkoutSchema, fieldErrors } from "@/lib/validation";
 import type { OrderItemData } from "@/lib/types";
@@ -175,7 +176,33 @@ export async function POST(request: Request) {
       );
     }
 
-    const total = Math.max(0, subtotal + deliveryFee - discount);
+    // Green Points: 1 point = 1p, capped at the food subtotal after the
+    // student discount. Deducted atomically below, refunded on failure.
+    let pointsRedeemed = 0;
+    if (data.redeemPoints) {
+      const user = await User.findById(session.sub)
+        .select("greenPoints")
+        .lean();
+      const balance = user?.greenPoints ?? 0;
+      if (balance <= 0) {
+        return jsonResponse(
+          {
+            error: "You have no Green Points to use yet.",
+            fieldErrors: { redeemPoints: ["No points available"] },
+          },
+          422,
+        );
+      }
+      pointsRedeemed = Math.min(
+        balance,
+        Math.max(0, subtotal - discount),
+      );
+    }
+
+    const total = Math.max(
+      0,
+      subtotal + deliveryFee - discount - pointsRedeemed,
+    );
 
     const baseOrder = {
       publicToken: randomUUID(),
@@ -193,13 +220,43 @@ export async function POST(request: Request) {
       deliveryFee,
       discount,
       discountCode: validStudentCode ? content.studentCode : "",
+      pointsRedeemed,
       total,
       status: "pending" as const,
       paymentMethod: "pay-in-person" as const,
       notes: data.notes,
     };
 
-    for (let attempt = 0; attempt < 3; attempt += 1) {
+    let deducted = false;
+    if (pointsRedeemed > 0) {
+      const deductedUser = await User.findOneAndUpdate(
+        { _id: session.sub, greenPoints: { $gte: pointsRedeemed } },
+        { $inc: { greenPoints: -pointsRedeemed } },
+        { new: true },
+      );
+      if (!deductedUser) {
+        return jsonResponse(
+          {
+            error: "Those Green Points are no longer available.",
+            fieldErrors: { redeemPoints: ["Points already used"] },
+          },
+          422,
+        );
+      }
+      deducted = true;
+    }
+    const refundPoints = async () => {
+      if (deducted) {
+        deducted = false;
+        await User.updateOne(
+          { _id: session.sub },
+          { $inc: { greenPoints: pointsRedeemed } },
+        );
+      }
+    };
+
+    try {
+      for (let attempt = 0; attempt < 3; attempt += 1) {
       try {
         const order = await Order.create({
           ...baseOrder,
@@ -223,6 +280,7 @@ export async function POST(request: Request) {
             clientRequestId: data.clientRequestId,
           }).lean();
           if (duplicate) {
+            await refundPoints();
             return jsonResponse({
               ok: true,
               token: duplicate.publicToken,
@@ -234,8 +292,13 @@ export async function POST(request: Request) {
         }
         throw error;
       }
+      }
+    } catch (error) {
+      await refundPoints();
+      throw error;
     }
 
+    await refundPoints();
     return jsonResponse(
       { error: "The kitchen could not create that order. Please try again." },
       503,

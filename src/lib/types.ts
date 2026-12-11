@@ -78,6 +78,7 @@ export type OrderData = {
   subtotal: number;
   deliveryFee: number;
   discount: number;
+  pointsRedeemed: number;
   total: number;
   status: OrderStatus;
   notes: string;
@@ -140,6 +141,7 @@ export type CustomerProfile = {
   postcode: string;
   taste: TasteProfile;
   standingOrder: StandingOrder;
+  greenPoints: number;
 };
 
 export type AccountOrderSummary = {

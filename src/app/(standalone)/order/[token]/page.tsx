@@ -11,6 +11,8 @@ import {
   Phone,
   ShoppingBag,
 } from "lucide-react";
+import Image from "next/image";
+import QRCode from "qrcode";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { getOrderByToken, getSiteContent } from "@/lib/data";
@@ -54,6 +56,19 @@ export default async function OrderConfirmationPage({
   ]);
 
   if (!order) notFound();
+
+  const origin = (
+    process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
+  ).replace(/\/$/, "");
+  let qrDataUrl: string | null = null;
+  try {
+    qrDataUrl = await QRCode.toDataURL(`${origin}/order/${order.publicToken}`, {
+      margin: 1,
+      width: 176,
+    });
+  } catch {
+    qrDataUrl = null;
+  }
 
   const statusTone =
     order.status === "cancelled"
@@ -133,6 +148,14 @@ export default async function OrderConfirmationPage({
                     <dt>Student discount</dt>
                     <dd className="tabular-nums">
                       −{formatPrice(order.discount)}
+                    </dd>
+                  </div>
+                ) : null}
+                {order.pointsRedeemed > 0 ? (
+                  <div className="flex justify-between font-semibold text-moss">
+                    <dt>Green Points</dt>
+                    <dd className="tabular-nums">
+                      −{formatPrice(order.pointsRedeemed)}
                     </dd>
                   </div>
                 ) : null}
@@ -254,6 +277,22 @@ export default async function OrderConfirmationPage({
                       ? `Packaging returned ${formatDate(order.packagingReturnedAt)} — thank you.`
                       : `Bring the box back and quote ${order.orderNumber}; we'll log the return.`}
                   </dd>
+                  {qrDataUrl && !order.packagingReturnedAt ? (
+                    <div className="mt-3">
+                      <Image
+                        src={qrDataUrl}
+                        alt="QR code linking to this order, for returning the box"
+                        width={112}
+                        height={112}
+                        unoptimized
+                        className="rounded-xl border border-sumi/10 bg-white p-1.5"
+                      />
+                      <p className="mt-1.5 text-[11px] leading-4 text-sumi/50">
+                        Scan to reopen this order when you return the box —
+                        returning it earns 10 Green Points.
+                      </p>
+                    </div>
+                  ) : null}
                 </div>
               </dl>
               <p className="mt-4 text-[11px] leading-5 text-sumi/50">

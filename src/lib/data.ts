@@ -85,6 +85,7 @@ function mapOrder(doc: WithId<OrderDocument>): OrderData {
     subtotal: doc.subtotal,
     deliveryFee: doc.deliveryFee,
     discount: doc.discount,
+    pointsRedeemed: doc.pointsRedeemed ?? 0,
     total: doc.total,
     status: doc.status,
     notes: doc.notes ?? "",
@@ -217,6 +218,7 @@ export async function getCustomerProfile(
         quantity: item.quantity,
       })),
     },
+    greenPoints: user.greenPoints ?? 0,
   };
 }
 

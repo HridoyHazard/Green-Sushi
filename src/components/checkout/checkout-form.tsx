@@ -36,7 +36,7 @@ export function CheckoutForm({
   initialWhen?: string;
   defaults?: Pick<
     CustomerProfile,
-    "name" | "email" | "phone" | "address" | "postcode" | "taste"
+    "name" | "email" | "phone" | "address" | "postcode" | "taste" | "greenPoints"
   >;
 }) {
   const router = useRouter();
@@ -67,6 +67,7 @@ export function CheckoutForm({
       requestedFor: initialWhen ?? "As soon as possible",
       notes: "",
       discountCode: "",
+      redeemPoints: false,
       allergenAck: false,
     },
   });
@@ -86,7 +87,12 @@ export function CheckoutForm({
   const discount = studentDiscount
     ? Math.round((subtotal * content.studentDiscount) / 100)
     : 0;
-  const total = Math.max(0, subtotal + deliveryFee - discount);
+  const redeemPoints = watch("redeemPoints");
+  const pointsBalance = defaults?.greenPoints ?? 0;
+  const pointsValue = redeemPoints
+    ? Math.min(pointsBalance, Math.max(0, subtotal - discount))
+    : 0;
+  const total = Math.max(0, subtotal + deliveryFee - discount - pointsValue);
   const belowMinimum =
     fulfilment === "delivery" && subtotal > 0 && subtotal < content.minimumOrder;
   const conflicts = tasteConflicts(
@@ -441,6 +447,25 @@ export function CheckoutForm({
               it against the choices on your account.
             </p>
           ) : null}
+          {pointsBalance > 0 ? (
+            <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-2xl border border-sumi/15 bg-washi/45 p-4">
+              <input
+                type="checkbox"
+                className="mt-0.5 size-4 shrink-0 accent-forest"
+                {...register("redeemPoints")}
+              />
+              <span className="text-xs leading-5 text-sumi/70">
+                <span className="font-semibold text-sumi">
+                  Use {pointsBalance} Green Points
+                </span>{" "}
+                —{" "}
+                {formatPrice(
+                  Math.min(pointsBalance, Math.max(0, subtotal - discount)),
+                )}{" "}
+                off this order. Points are earned by returning your box.
+              </span>
+            </label>
+          ) : null}
           {cityConflicts.length > 0 ? (
             <p
               role="alert"
@@ -569,6 +594,12 @@ export function CheckoutForm({
               <div className="flex justify-between font-semibold text-moss">
                 <dt>Student discount</dt>
                 <dd className="tabular-nums">−{formatPrice(discount)}</dd>
+              </div>
+            ) : null}
+            {pointsValue > 0 ? (
+              <div className="flex justify-between font-semibold text-moss">
+                <dt>Green Points</dt>
+                <dd className="tabular-nums">−{formatPrice(pointsValue)}</dd>
               </div>
             ) : null}
             <div className="flex items-baseline justify-between border-t border-sumi/10 pt-3 text-base font-bold">

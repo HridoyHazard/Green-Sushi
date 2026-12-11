@@ -23,6 +23,7 @@ import {
   siteContentFormSchema,
 } from "@/lib/validation";
 import { DEFAULT_CONTENT } from "@/lib/defaults";
+import { awardReturnPoints } from "@/lib/points";
 
 export type FormState = {
   ok: boolean;
@@ -74,10 +75,8 @@ export async function setPackagingReturnedAction(formData: FormData) {
 
   await connectDB();
   // shortcut: one-way mark (no undo) until staff actually need one.
-  await Order.updateOne(
-    { _id: id, packagingReturnedAt: null },
-    { $set: { packagingReturnedAt: new Date() } },
-  );
+  // Awards the customer Green Points on the first log only.
+  await awardReturnPoints(id);
   revalidatePath("/admin/orders");
   revalidatePath("/sustainability");
 }
