@@ -1,0 +1,2 @@
+# Encrypted env files are parsed line-by-line; keep them byte-exact across checkouts.
+.env*.secret -text
